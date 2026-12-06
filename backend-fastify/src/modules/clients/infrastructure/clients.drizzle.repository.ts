@@ -1,25 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { client, prescription, sale, saleItem } from "@/db/schema";
 import { db } from "@/index";
 import { IClientRepository } from "../domain/clients.interface";
 import { IClientEntity, CreateClientData, UpdateClientData } from "../domain/clients.entities";
 import { NotFoundError } from "@/core/errors/AppError";
-
-function businessOfStore(storeId: string | null) {
-  return sql`(select business_id from store where id = ${storeId})`;
-}
-
-function businessScope(storeId: string) {
-  const business = businessOfStore(storeId);
-  return sql`((${business} is null and ${client.storeId} = ${storeId}) or (${business} is not null and (${client.businessId} = ${business} or (${client.businessId} is null and ${client.storeId} in (select id from store where business_id = ${business})))))`;
-}
-
-function businessStoreScope(storeId: string, storeColumn: AnyPgColumn) {
-  const business = businessOfStore(storeId);
-  return sql`((${business} is null and ${storeColumn} = ${storeId}) or (${storeColumn} in (select id from store where business_id = ${business})))`;
-}
+import { businessOfStore, businessScope, businessStoreScope } from "@/core/db/business-scope";
 
 function mapRowToEntity(row: typeof client.$inferSelect): IClientEntity {
   return {
@@ -49,7 +35,7 @@ function dateValue(value?: string | null): Date | null {
 export const ClientRepository: IClientRepository = {
   async findAll(params) {
     const conditions = [isNull(client.deletedAt)];
-    if (params?.storeId) conditions.push(businessScope(params.storeId));
+    if (params?.storeId) conditions.push(businessScope(client, params.storeId));
     if (params?.is_frequent !== undefined) conditions.push(eq(client.isFrequent, params.is_frequent));
     if (params?.search) {
       conditions.push(
@@ -89,7 +75,7 @@ export const ClientRepository: IClientRepository = {
 
   async findById(id: string, storeId?: string): Promise<IClientEntity | null> {
     const conditions = [eq(client.id, id), isNull(client.deletedAt)];
-    if (storeId) conditions.push(businessScope(storeId));
+    if (storeId) conditions.push(businessScope(client, storeId));
 
     const [result] = await db
       .select()
@@ -128,7 +114,7 @@ export const ClientRepository: IClientRepository = {
   },
 
   async update(id: string, data: UpdateClientData, storeId: string): Promise<IClientEntity> {
-    const conditions = [eq(client.id, id), businessScope(storeId), isNull(client.deletedAt)];
+    const conditions = [eq(client.id, id), businessScope(client, storeId), isNull(client.deletedAt)];
 
     const [result] = await db
       .update(client)
@@ -162,7 +148,7 @@ export const ClientRepository: IClientRepository = {
       .where(
         and(
           eq(client.id, id),
-          businessScope(storeId),
+          businessScope(client, storeId),
           isNull(client.deletedAt),
         ),
       );
@@ -180,7 +166,7 @@ export const ClientRepository: IClientRepository = {
       .where(
         and(
           eq(sale.clientId, id),
-          businessStoreScope(storeId, sale.storeId),
+          businessStoreScope(sale.storeId, storeId),
           eq(sale.status, "completada"),
         ),
       )
@@ -205,7 +191,7 @@ export const ClientRepository: IClientRepository = {
       .where(
         and(
           eq(prescription.clientId, id),
-          businessStoreScope(storeId, prescription.storeId),
+          businessStoreScope(prescription.storeId, storeId),
           isNull(prescription.deletedAt),
         ),
       )
@@ -225,7 +211,7 @@ export const ClientRepository: IClientRepository = {
       .where(
         and(
           eq(sale.clientId, id),
-          businessStoreScope(storeId, sale.storeId),
+          businessStoreScope(sale.storeId, storeId),
           eq(sale.status, "completada"),
         ),
       );

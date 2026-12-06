@@ -5,6 +5,7 @@ import { db } from "@/index";
 import { BadRequestError, NotFoundError } from "@/core/errors/AppError";
 import type { IBatchInventoryRepository } from "../domain/batch-inventory.interface";
 import type { CreateBatchData, IBatchEntity, UpdateBatchData } from "../domain/batch-inventory.entities";
+import { businessScope } from "@/core/db/business-scope";
 
 type BatchRow = typeof batch.$inferSelect;
 type MedicineRow = typeof medicine.$inferSelect;
@@ -126,7 +127,7 @@ export const BatchInventoryRepository: IBatchInventoryRepository = {
         const [supplierRow] = await tx
           .select({ id: supplier.id })
           .from(supplier)
-          .where(and(eq(supplier.id, data.supplier_id), eq(supplier.storeId, storeId)))
+          .where(and(eq(supplier.id, data.supplier_id), businessScope(supplier, storeId)))
           .limit(1);
         if (!supplierRow) throw new NotFoundError("Supplier not found");
       }
