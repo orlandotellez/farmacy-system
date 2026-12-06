@@ -6,12 +6,24 @@ import { AppShell } from "@/components/layout/AppShell";
 import { ToastProvider } from "@/components/ui";
 import { RequireAuth, RequireRole } from "@/lib/auth/guards";
 import { Auth } from "@/pages/auth/Auth";
+import { Categories } from "@/pages/categories/Categories";
+import { Clients } from "@/pages/clients/Clients";
 import { ComingSoon } from "@/pages/ComingSoon";
+import { Inventory } from "@/pages/inventory/Inventory";
+import { Invoices } from "@/pages/invoices/Invoices";
 import { Medicines } from "@/pages/medicines/Medicines";
 import { NotFound } from "@/pages/NotFound";
 import { Pos } from "@/pages/pos/Pos";
+import { Prescriptions } from "@/pages/prescriptions/Prescriptions";
+import { Purchases } from "@/pages/purchases/Purchases";
+import { Sales } from "@/pages/sales/Sales";
+import { Suppliers } from "@/pages/suppliers/Suppliers";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { ThemeProvider } from "@/providers/ThemeProvider";
+
+const CATALOG_ROLES = ["admin", "farmaceutico", "bodeguero"] as const;
+const REPORT_ROLES = ["admin", "farmaceutico"] as const;
+const ADMIN_ROLES = ["admin"] as const;
 
 export function App() {
   return (
@@ -35,67 +47,55 @@ export function App() {
                 <Route
                   path="/categories"
                   element={
-                    <ComingSoon
-                      eyebrow="Catálogo"
-                      title="Categorías"
-                      subtitle="Agrupá medicamentos por familia terapéutica."
-                    />
+                    <RequireRole allowed={CATALOG_ROLES}>
+                      <Categories />
+                    </RequireRole>
                   }
                 />
                 <Route
                   path="/suppliers"
                   element={
-                    <ComingSoon
-                      eyebrow="Catálogo"
-                      title="Proveedores"
-                      subtitle="Gestioná tus laboratorios y distribuidores."
-                    />
+                    <RequireRole allowed={CATALOG_ROLES}>
+                      <Suppliers />
+                    </RequireRole>
                   }
                 />
-                <Route
-                  path="/clients"
-                  element={<ComingSoon eyebrow="Clientes" title="Clientes" subtitle="Historial y datos de contacto." />}
-                />
-                <Route
-                  path="/prescriptions"
-                  element={
-                    <ComingSoon
-                      eyebrow="Clientes"
-                      title="Recetas"
-                      subtitle="Validación y dispensación con trazabilidad."
-                    />
-                  }
-                />
+                <Route path="/clients" element={<Clients />} />
+                <Route path="/prescriptions" element={<Prescriptions />} />
                 <Route
                   path="/inventory"
                   element={
-                    <ComingSoon eyebrow="Inventario" title="Lotes y stock" subtitle="Vencimientos y movimientos." />
+                    <RequireRole allowed={CATALOG_ROLES}>
+                      <Inventory />
+                    </RequireRole>
                   }
                 />
                 <Route
                   path="/purchases"
                   element={
-                    <ComingSoon eyebrow="Inventario" title="Compras" subtitle="Órdenes y recepción de mercadería." />
+                    <RequireRole allowed={CATALOG_ROLES}>
+                      <Purchases />
+                    </RequireRole>
                   }
                 />
-                <Route
-                  path="/sales"
-                  element={<ComingSoon eyebrow="Ventas" title="Ventas" subtitle="Historial y anulaciones." />}
-                />
-                <Route
-                  path="/invoices"
-                  element={<ComingSoon eyebrow="Ventas" title="Facturas" subtitle="Comprobantes emitidos y anulados." />}
-                />
+                <Route path="/sales" element={<Sales />} />
+                <Route path="/invoices" element={<Invoices />} />
                 <Route
                   path="/reports"
                   element={
-                    <ComingSoon eyebrow="Análisis" title="Reportes" subtitle="Ingresos, flujo de caja y productos top." />
+                    <RequireRole allowed={REPORT_ROLES}>
+                      <ComingSoon
+                        eyebrow="Análisis"
+                        title="Reportes"
+                        subtitle="Ingresos, flujo de caja y productos top."
+                      />
+                    </RequireRole>
                   }
                 />
                 <Route
                   path="/users"
                   element={
-                    <RequireRole allowed={["admin"]}>
+                    <RequireRole allowed={ADMIN_ROLES}>
                       <ComingSoon
                         eyebrow="Administración"
                         title="Usuarios"
@@ -107,7 +107,7 @@ export function App() {
                 <Route
                   path="/settings"
                   element={
-                    <RequireRole allowed={["admin"]}>
+                    <RequireRole allowed={ADMIN_ROLES}>
                       <ComingSoon
                         eyebrow="Administración"
                         title="Ajustes"
@@ -119,7 +119,7 @@ export function App() {
                 <Route
                   path="/audit"
                   element={
-                    <RequireRole allowed={["admin"]}>
+                    <RequireRole allowed={ADMIN_ROLES}>
                       <ComingSoon
                         eyebrow="Administración"
                         title="Auditoría"
