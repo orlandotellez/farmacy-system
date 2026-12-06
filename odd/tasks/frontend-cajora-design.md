@@ -26,6 +26,22 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 - [x] T8 — Medicamentos: listado paginado, búsqueda, alta y edición (S5, S6). Route: worker. Commit: 6852e2c.
 - [x] T9 — Router, providers, `index.html` y ventana de Tauri (S3, S8). Route: inline. Commit: d0cc786.
 
+### Entrega 2
+
+- [ ] T10 — API restante: compras, inventario y lotes, facturas y reportes (S8). Route: worker. Commit: pendiente.
+- [x] T11 — Categorías y proveedores: CRUD con tablas y modales (S5, S6). Route: worker. Commit: pendiente.
+- [x] T12 — Clientes y recetas: historial de compras y validación de recetas (S5, S6). Route: worker. Commit: 391c335.
+- [x] T13 — Inventario y compras: lotes, vencimientos, recepción de órdenes (S5, S6). Route: worker. Commit: 259d277.
+- [x] T14 — Ventas y facturas: historial, detalle y anulación (S5, S6). Route: worker. Commit: 259d277.
+- [x] T15 — Router y wiring de las ocho pantallas nuevas (S3, S9). Route: inline. Commit: 6cdb5e3.
+
+### Entrega 3
+
+- [x] T16 — API de usuarios e impresoras (S8). No hay API de auditoría. Route: worker. Commit: 443fb30.
+- [x] T17 — Reportes: KPIs, gráficos de ingresos y productos top (S3, S5). Route: worker. Commit: 973e907.
+- [x] T18 — Usuarios y ajustes, con panel de impresoras (S5, S6). Route: worker. Commit: 8b439c8.
+- [x] T19 — Cierre del router y carga diferida de reportes (S3, S9). Route: inline. Commit: 3bac373.
+
 ## Log
 
 **L1.** "Ahorita mismo quiero que lea pues lo que es el backend y quiero que lea el frontend. Cuando lo hagas quiero que mejores todo, vamos a mejorar todo. ahí yo tengo este lo que es la carpeta de cajora cajora ya sabes que es el punto de venta en el que llevo trabajando mucho tiempo a mi me gusta mucho el diseño de cajora verdad ahora lo que vamos a hacer es adaptarlo al diseño de este de esta farmacia vamos a mejorar el diseño ahorita mismo los bordes son más redondeados en cajora así que vamos a implementar lo mismo el esquema de colores no lo cambié el esquema de colores que tiene ahorita el sistema de farmacia está bueno así que mejorar todo mejor el login mejorar absolutamente todo teniendo en cuenta el diseño que tiene cajora que es la aplicación web si va a probar entrar la carpeta de frontend de cajora y usar boom solamente usar boon def para que me el diseño con más detalle y copiate el diseño de cajora que esté pues prácticamente igual solamente que el esquema de colores que sea el que está actualmente en la farmacia"
@@ -55,3 +71,38 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 **L13.** Verificación de la entrega 1: `npx tsc --noEmit` sin diagnósticos, `pnpm build` correcto (1826 módulos, 324 kB de JS, 103 kB gzip), dev server sirviendo en `http://localhost:1420`. Sin hex sueltos, sin `any`, sin `@ts-ignore`, sin TODO en `src/components`, `src/pages`, `src/lib` ni `src/providers`. El login end-to-end no se pudo probar: el backend no respondía en el puerto 3001 y no hay Postgres ni Redis levantados.
 
 **L14.** Límite de la rebanada: 8.975 líneas autoradas en 5 commits sobre `feat/frontend-cajora-design`, muy por encima del objetivo de ~400 líneas por rebanada. Es una sola feature de aplicación nueva, así que se entrega completa; al publicar hay que decidir la forma de entrega (un PR grande o PRs encadenados por capa).
+
+**L15.** El usuario autorizó continuar: "si segui". Arranca la entrega 2 (S9, parte 2). El orden es en dos oleadas porque las pantallas dependen de módulos de API que todavía no existen: primero se completan `purchases`, `inventory`, `invoices` y `reports` contra sus DTO, y después se construyen las cuatro pantallas en paralelo con superficies disjuntas, para que ningún worker toque `lib/api/index.ts` ni `App.tsx`.
+
+**L16.** Defecto de backend descubierto al cablear los filtros: los DTO de query usan `z.coerce.boolean()`, que aplica `Boolean(valor)` a la cadena cruda, así que `?is_active=false` llega como `true`. Afecta a `is_frequent` en clientes, a `active`, `requires_prescription`, `is_controlled`, `low_stock` y `out_of_stock` en medicamentos, y a `is_active` en proveedores. Los filtros Booleanos de la interfaz mostraban el conjunto contrario al pedido. Se delegó la corrección con test unitario propio y la suite del backend debe quedar verde antes de aceptarla.
+
+**L17.** Se alineó `Modal` a `border-radius: var(--radius-lg)` (1rem) porque estaba en `--radius-xl` (1.25rem) y rompía la consistencia con `ConfirmDialog`, que ya seguía la geometría de Cajora de S6.
+
+**L18.** Tres huecos del backend que obligaron a adaptar la interfaz, todos registrados antes que silenciados:
+- No existe listado de stock por producto: `inventoryApi.list` devuelve movimientos y el backend solo expone `/low-stock` y `/product/:medicineId`. La vista Stock se alimenta de `medicinesApi.list`, que sí trae stock y umbral, y proyecta las filas al tipo `ProductStock`.
+- La respuesta de lote no mapea `initialQuantity` aunque la columna existe en la base, así que la tabla de lotes muestra una sola columna Cantidad.
+- Ningún endpoint lleva una orden a `pendiente`: `create` escribe `borrador`. El estado se ofrece porque el enum existe, pero solo es alcanzable por escritura directa en la base.
+- Tampoco hay filtro por `status` en la query de facturas, así que el filtro de estado se aplica sobre la página ya traída y el total del paginador no lo refleja.
+
+**L19.** `ConfirmDialog` no expone slot de `children`, así que la anulación con motivo obligatorio se construyó con `Modal` y `Button` danger: misma geometría, distinto componente. Es una carencia de la primitiva, candidata a reforzar en la entrega 3.
+
+**L20.** Se eliminaron los últimos literales de color del frontend: el panel de marca del login pasó a tokens `--brand-*`, los tints de alerta y el velo del drawer a `color-mix` sobre tokens semánticos, y el fallback del logo a `currentColor`. Verificación de la entrega 2: `npx tsc --noEmit` sin diagnósticos, `pnpm build` correcto con 433 kB de JS (129 kB gzip).
+
+**L21.** Límite de la rebanada acumulada: 18.242 líneas autoradas en 11 commits. Es la construcción de una aplicación completa desde un scaffold vacío, no una serie de cambios pequeños; al publicar hay que decidir entre un PR único o PRs encadenados por capa.
+
+**L22.** La corrección del backend quedó verificada de forma independiente por el padre: `pnpm test` con 16 archivos y 215 tests verdes, `npx tsc --noEmit` sin salida y `pnpm-lock.yaml` sin modificar. El worker además consolidó un helper local que ya existía en `batch-inventory.dto.ts` y que no estaba en mi lista: solo aceptaba `"true"` y `"false"`, así que `"1"` y `"0"` caían a `z.boolean` y fallaban.
+
+**L23.** Arranca la entrega 3 (S9, parte 3). Mismo patrón de dos oleadas: primero los módulos de API de usuarios e impresoras —y auditoría solo si el backend la expone— y después las pantallas en paralelo.
+
+**L24.** `/audit` se elimina de la navegación y del router: `grep -ril audit backend-fastify/src` no devuelve nada y `routes.ts` no registra ningún plugin de auditoría. Se prefiere no ofrecer la pantalla antes que un enlace que abre una vista vacía.
+
+**L25.** Reportes entra con `lazy` y `Suspense` porque `recharts` lo lleva a 399 kB (117 kB gzip) en su propio chunk; el bundle principal no lo descarga. `RouteFallback` reemplaza al `ComingSoon` eliminado, que quedó sin uso al cablear las últimas rutas.
+
+**L26.** Tres límites del backend que condicionan lo que muestran los reportes, todos visibles en pantalla:
+- `revenue_30d` es una ventana fija de 30 días: la tendencia y el KPI de ingresos del período se recortan a esa ventana y subestiman rangos más largos. `financial.cash_flow` sí cubre el rango completo.
+- `sales_by_payment` es de hoy y `top_products_week` de los últimos 7 días, así que las tarjetas se rotulan con esos períodos y no con el rango elegido.
+- `UserUpdateDtoSchema` no acepta `password`: el formulario de edición muestra el campo deshabilitado con una nota, en lugar de un input que zod descartaría en silencio.
+
+**L27.** Verificación final de la entrega 3: `npx tsc --noEmit` sin diagnósticos, `pnpm build` correcto con 1895 módulos, bundle principal de 463 kB (136 kB gzip) y chunk de Reportes de 399 kB (117 kB gzip). Cero literales de color, cero `any`, cero `@ts-ignore`, cero TODO en `src/`. Los tres `style` en línea restantes son datos calculados en runtime (ancho y alineación de columna, porcentaje de barra), no valores visuales.
+
+**L28.** Total de la feature: 22.091 líneas autoradas en 16 commits sobre `feat/frontend-cajora-design`. Las 14 pantallas del sistema quedan construidas sobre el backend real; quedan fuera de alcance la verificación end-to-end contra el backend, que nunca estuvo corriendo.
