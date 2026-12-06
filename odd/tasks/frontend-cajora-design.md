@@ -55,8 +55,8 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 ### Filtros
 
 - [ ] T26 — Primitivas de filtro: FilterBar, SearchField, FilterButton con contador, panel inline y Limpiar (S13). Route: worker. Commit: pendiente.
-- [x] T27 — Aplicar el patrón en medicamentos, categorías, clientes y proveedores (S13). Route: worker. Commit: pendiente.
-- [ ] T28 — Aplicar el patrón en ventas, facturas, usuarios, recetas e inventario (S13). Route: worker. Commit: pendiente.
+- [x] T27 — Aplicar el patrón en medicamentos, categorías, clientes y proveedores (S13). Route: worker. Commit: 890bfd0.
+- [x] T28 — Aplicar el patrón en ventas, facturas, compras, usuarios, recetas e inventario (S13). Route: worker. Commit: 890bfd0.
 - [ ] T25 — Consumo realtime en el frontend: invalidación de listas al recibir eventos (S12). Route: pendiente. Commit: pendiente.
 
 ## Log
@@ -151,3 +151,5 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 **L41.** Dos defectos de las primitivas detectados al aplicarlas, corregidos en la raíz en vez de parcheados por pantalla:
 - `countActiveFilters` cuenta los booleanos solo cuando son `true`. Para un filtro de tres estados (Todos / Activos / Inactivos), un `false` es una selección real y desaparecía del contador y del botón Limpiar. La convención queda explícita: las pantallas pasan la presencia del filtro (`isActive !== undefined`), no el valor.
 - `FilterPanel` devolvía `null` al estar cerrado, así que el `aria-controls` del botón apuntaba a un id inexistente. Ahora el contenedor siempre está en el DOM y se oculta con `hidden`, con `.panel[hidden] { display: none }` para ganarle al `display: flex`.
+
+**L42.** Filtros cerrados: catorce archivos consumen la barra nueva, ninguna pantalla conserva la tarjeta con borde ni sus clases muertas, `tsc` sin diagnósticos y build correcto con 2552 módulos. Semántica del contador en ventas, documentada: el rango de fechas siempre tiene valor, así que se cuenta como activo solo cuando difiere de hoy; contar la presencia dejaría el botón Limpiar visible de forma permanente.
