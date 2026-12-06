@@ -1,0 +1,8 @@
+/* Reports page layout: the vertical stack that separates the KPI strip and the
+   analysis blocks with one token gap. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

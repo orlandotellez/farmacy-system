@@ -1,0 +1,13 @@
+/* Cell typography for the top products table: the product name and the tabular
+   figures of its quantity and revenue columns. */
+
+.product {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.numeric {
+  color: var(--foreground);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
