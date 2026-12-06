@@ -1,51 +1,139 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
+/* Route tree and provider composition for the pharmacy application. */
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-  }
+import { AppShell } from "@/components/layout/AppShell";
+import { ToastProvider } from "@/components/ui";
+import { RequireAuth, RequireRole } from "@/lib/auth/guards";
+import { Auth } from "@/pages/auth/Auth";
+import { ComingSoon } from "@/pages/ComingSoon";
+import { Medicines } from "@/pages/medicines/Medicines";
+import { NotFound } from "@/pages/NotFound";
+import { Pos } from "@/pages/pos/Pos";
+import { AuthProvider } from "@/providers/AuthProvider";
+import { ThemeProvider } from "@/providers/ThemeProvider";
 
+export function App() {
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
+    <BrowserRouter>
+      <ThemeProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <Routes>
+              <Route path="/auth" element={<Auth />} />
 
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+              <Route
+                element={
+                  <RequireAuth>
+                    <AppShell />
+                  </RequireAuth>
+                }
+              >
+                <Route index element={<Navigate to="/pos" replace />} />
+                <Route path="/pos" element={<Pos />} />
+                <Route path="/medicines" element={<Medicines />} />
+                <Route
+                  path="/categories"
+                  element={
+                    <ComingSoon
+                      eyebrow="Catálogo"
+                      title="Categorías"
+                      subtitle="Agrupá medicamentos por familia terapéutica."
+                    />
+                  }
+                />
+                <Route
+                  path="/suppliers"
+                  element={
+                    <ComingSoon
+                      eyebrow="Catálogo"
+                      title="Proveedores"
+                      subtitle="Gestioná tus laboratorios y distribuidores."
+                    />
+                  }
+                />
+                <Route
+                  path="/clients"
+                  element={<ComingSoon eyebrow="Clientes" title="Clientes" subtitle="Historial y datos de contacto." />}
+                />
+                <Route
+                  path="/prescriptions"
+                  element={
+                    <ComingSoon
+                      eyebrow="Clientes"
+                      title="Recetas"
+                      subtitle="Validación y dispensación con trazabilidad."
+                    />
+                  }
+                />
+                <Route
+                  path="/inventory"
+                  element={
+                    <ComingSoon eyebrow="Inventario" title="Lotes y stock" subtitle="Vencimientos y movimientos." />
+                  }
+                />
+                <Route
+                  path="/purchases"
+                  element={
+                    <ComingSoon eyebrow="Inventario" title="Compras" subtitle="Órdenes y recepción de mercadería." />
+                  }
+                />
+                <Route
+                  path="/sales"
+                  element={<ComingSoon eyebrow="Ventas" title="Ventas" subtitle="Historial y anulaciones." />}
+                />
+                <Route
+                  path="/invoices"
+                  element={<ComingSoon eyebrow="Ventas" title="Facturas" subtitle="Comprobantes emitidos y anulados." />}
+                />
+                <Route
+                  path="/reports"
+                  element={
+                    <ComingSoon eyebrow="Análisis" title="Reportes" subtitle="Ingresos, flujo de caja y productos top." />
+                  }
+                />
+                <Route
+                  path="/users"
+                  element={
+                    <RequireRole allowed={["admin"]}>
+                      <ComingSoon
+                        eyebrow="Administración"
+                        title="Usuarios"
+                        subtitle="Equipo, roles y sesiones activas."
+                      />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="/settings"
+                  element={
+                    <RequireRole allowed={["admin"]}>
+                      <ComingSoon
+                        eyebrow="Administración"
+                        title="Ajustes"
+                        subtitle="Datos de la sucursal, impresoras y tickets."
+                      />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="/audit"
+                  element={
+                    <RequireRole allowed={["admin"]}>
+                      <ComingSoon
+                        eyebrow="Administración"
+                        title="Auditoría"
+                        subtitle="Registro de acciones sensibles."
+                      />
+                    </RequireRole>
+                  }
+                />
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Routes>
+          </ToastProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </BrowserRouter>
   );
 }
-
-export default App;
