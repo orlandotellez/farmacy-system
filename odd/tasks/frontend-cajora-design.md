@@ -12,6 +12,7 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 - **S6.** Los diálogos siguen el patrón de Cajora: radio `1rem`, `padding: 24px`, `width: 90%`, `max-width: 380px`, título de 16px, cuerpo de 14px y botones `8px 16px` a radio `1rem` en 13px.
 - **S7.** La filosofía de superficie de Cajora se conserva: bordes de 1px en lugar de sombras, con el marco del shell como única excepción.
 - **S8.** Se mantienen las pilas declaradas por las specs de farmacia: React 19, React Router 7, CSS Modules sin Tailwind, `lucide-react` para íconos y `recharts` para gráficos.
+- **S10.** Cada registro de una tabla es clickeable y abre un panel que se desliza de derecha a izquierda, como en Cajora: "que cada registro de una tabla sea clickeable y me abra el modal deslizable de derecha a izquierda". El panel lleva el detalle del registro y acciones en el pie. El login se parece al de Cajora: "que la pantalla de login se parezca a la de cajora", con su shell de borde de 1px sin radio y `min-height: calc(100svh - 6rem)`. El marco de contenido mantiene el radio y el sidebar no lleva borde a la par: "el contenido esta como con un border radius y el disebar no tiene a la par un borde".
 - **S9.** La entrega se hace en tres partes acordadas: (1) fundación, shell, login, cliente API, auth y guardas, POS y medicamentos; (2) categorías, clientes, recetas, proveedores, compras, inventario, ventas y facturas; (3) reportes, usuarios, ajustes, auditoría, impresoras y NotFound.
 
 ## Tasks
@@ -41,6 +42,8 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 - [x] T17 — Reportes: KPIs, gráficos de ingresos y productos top (S3, S5). Route: worker. Commit: 973e907.
 - [x] T18 — Usuarios y ajustes, con panel de impresoras (S5, S6). Route: worker. Commit: 8b439c8.
 - [x] T19 — Cierre del router y carga diferida de reportes (S3, S9). Route: inline. Commit: 3bac373.
+- [ ] T20 — Paneles deslizables por click de fila en las once tablas (S10). Route: worker. Commit: pendiente.
+- [ ] T21 — Login idéntico al shell de Cajora y marco de contenido sin borde de sidebar (S10). Route: inline. Commit: pendiente.
 
 ## Log
 
@@ -106,3 +109,7 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 **L27.** Verificación final de la entrega 3: `npx tsc --noEmit` sin diagnósticos, `pnpm build` correcto con 1895 módulos, bundle principal de 463 kB (136 kB gzip) y chunk de Reportes de 399 kB (117 kB gzip). Cero literales de color, cero `any`, cero `@ts-ignore`, cero TODO en `src/`. Los tres `style` en línea restantes son datos calculados en runtime (ancho y alineación de columna, porcentaje de barra), no valores visuales.
 
 **L28.** Total de la feature: 22.091 líneas autoradas en 16 commits sobre `feat/frontend-cajora-design`. Las 14 pantallas del sistema quedan construidas sobre el backend real; quedan fuera de alcance la verificación end-to-end contra el backend, que nunca estuvo corriendo.
+
+**L29.** El usuario corrigió el diseño tras verlo funcionando: "hace modales deslizables como cajora, que la pantalla de login se parezca a la de cajora, que cada registro de una tabla sea clickeable y me abra el modal deslizable de derecha a izquierda, que asi se vea el diseño". Adjuntó una captura de Cajora en tema oscuro con el detalle que faltaba: el marco de contenido tiene radio y borde propios, el sidebar no lleva borde a la par, y la columna de resumen del POS se separa con un divisor vertical a altura completa dentro del mismo marco.
+
+**L30.** Se leyó la implementación real de Cajora en vez de reconstruirla de memoria: `SlidePanel.tsx` y `SlidePanel.module.css` (panel de 480px desde la derecha, overlay con fade, slideIn de 0.25s, header con título y cierre, body con scroll) y `Auth.module.css:102-113` (shell de borde 1px, `min-height: calc(100svh - 6rem)`, grid 0.92fr/1.08fr, sin `border-radius`). El login se reescribió a ese shell exacto.
