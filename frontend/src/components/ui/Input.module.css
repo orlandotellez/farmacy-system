@@ -1,0 +1,100 @@
+/* Input box geometry: card surface, 1px input border and a focus ring built from token colors. */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.control:focus-within {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px var(--rx-soft);
+}
+
+.controlError {
+  border-color: var(--destructive);
+}
+
+.controlError:focus-within {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive) 18%, transparent);
+}
+
+.input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: var(--text-base);
+  line-height: 1.35;
+}
+
+.input:focus,
+.input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.input:disabled {
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+}
+
+.hasIcon .input {
+  padding-left: 2.5rem;
+}
+
+.hasTrailing .input {
+  padding-right: 2.75rem;
+}
+
+.icon {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.trailing {
+  position: absolute;
+  right: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted-foreground);
+}
+
+.error {
+  font-size: var(--text-sm);
+  color: var(--destructive);
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
