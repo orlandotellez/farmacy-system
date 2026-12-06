@@ -1,44 +1,26 @@
 /* Printers panel: the store's ESC/POS fleet with status badges, per-printer test,
-   probe and default actions, plus create, edit and delete flows. */
+   probe and default actions, the create, edit and delete flows, and the slide-in
+   printer detail panel. */
 
 import { useEffect, useState } from "react";
 import { Pencil, Plus, Printer as PrinterIcon, ReceiptText, ScanSearch, Star, Trash2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ApiError, printersApi } from "@/lib/api";
-import type { Printer, PrinterConnection, PrinterProfile, PrinterStatus } from "@/lib/api";
+import type { Printer } from "@/lib/api";
 import { Badge, Button, ConfirmDialog, DataTable, useToast } from "@/components/ui";
-import type { BadgeTone, Column } from "@/components/ui";
+import type { Column } from "@/components/ui";
 import { PrinterModal } from "@/components/settings/PrinterModal";
+import { PrinterPanel } from "@/components/settings/PrinterPanel";
+import {
+  CONNECTION_LABELS,
+  PROFILE_LABELS,
+  STATUS_LABELS,
+  STATUS_TONES,
+  describePrinterAddress,
+} from "@/components/settings/printerOptions";
 import styles from "./PrintersPanel.module.css";
 
 const LOAD_ERROR = "No se pudieron cargar las impresoras";
-
-const CONNECTION_LABELS: Record<PrinterConnection, string> = {
-  net: "Red",
-  usb: "USB",
-  bluetooth: "Bluetooth",
-};
-
-const PROFILE_LABELS: Record<PrinterProfile, string> = {
-  escpos: "ESC/POS",
-  star_line: "Star Line",
-};
-
-const STATUS_TONES: Record<PrinterStatus, BadgeTone> = {
-  online: "success",
-  offline: "neutral",
-  error: "danger",
-  out_of_paper: "danger",
-  unknown: "neutral",
-};
-
-const STATUS_LABELS: Record<PrinterStatus, string> = {
-  online: "En línea",
-  offline: "Sin conexión",
-  error: "Error",
-  out_of_paper: "Sin papel",
-  unknown: "Desconocido",
-};
 
 type PrinterAction = "test" | "probe" | "default";
 
@@ -61,7 +43,11 @@ function IconAction({ icon: Icon, label, loading, disabled, danger, onClick }: I
         aria-label={label}
         disabled={disabled}
         loading={loading}
-        onClick={onClick}
+        onClick={(event) => {
+          event.stopPropagation();
+          onClick();
+        }}
+        onKeyDown={(event) => event.stopPropagation()}
       >
         <Icon size={16} className={danger ? styles.deleteIcon : undefined} aria-hidden="true" />
       </Button>
@@ -71,10 +57,6 @@ function IconAction({ icon: Icon, label, loading, disabled, danger, onClick }: I
 
 function actionKey(action: PrinterAction, id: string): string {
   return `${action}:${id}`;
-}
-
-function describeAddress(printer: Printer): string {
-  return printer.port === null ? printer.address : `${printer.address}:${printer.port}`;
 }
 
 function describeFailure(cause: unknown, fallback: string): string {
@@ -92,6 +74,7 @@ export function PrintersPanel() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Printer | null>(null);
+  const [detailTarget, setDetailTarget] = useState<Printer | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Printer | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -202,6 +185,11 @@ export function PrintersPanel() {
     }
   }
 
+  const panelPrinter =
+    detailTarget === null
+      ? null
+      : (printers.find((printer) => printer.id === detailTarget.id) ?? detailTarget);
+
   const columns: Column<Printer>[] = [
     {
       key: "name",
@@ -209,7 +197,7 @@ export function PrintersPanel() {
       render: (row) => (
         <div className={styles.printerCell}>
           <span className={styles.printerName}>{row.name}</span>
-          <span className={styles.printerAddress}>{describeAddress(row)}</span>
+          <span className={styles.printerAddress}>{describePrinterAddress(row)}</span>
         </div>
       ),
     },
@@ -324,9 +312,24 @@ export function PrintersPanel() {
         loading={loading}
         error={error ?? undefined}
         onRetry={refresh}
+        onRowClick={(printer) => setDetailTarget(printer)}
         emptyIcon={PrinterIcon}
         emptyTitle="Sin impresoras"
         emptyMessage="Todavía no hay impresoras configuradas. Usá «Nueva impresora» para registrar la primera."
+      />
+
+      <PrinterPanel
+        open={panelPrinter !== null}
+        printer={panelPrinter}
+        testing={panelPrinter !== null && pendingKey === actionKey("test", panelPrinter.id)}
+        onClose={() => setDetailTarget(null)}
+        onTest={(printer) => {
+          void runTest(printer);
+        }}
+        onEdit={(printer) => {
+          setDetailTarget(null);
+          openEdit(printer);
+        }}
       />
 
       <PrinterModal

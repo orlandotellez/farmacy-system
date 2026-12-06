@@ -1,8 +1,8 @@
 /* Inventory vocabulary shared by the inventory views: the backend movement
-   enum, its labels and the expiry badge thresholds. */
+   enum, its labels, the expiry badge thresholds and the stock availability badge. */
 
 import type { BadgeTone, SelectOption } from "@/components/ui";
-import type { InventoryMovementType } from "@/lib/api";
+import type { InventoryMovementType, ProductStock } from "@/lib/api";
 
 export const MOVEMENT_TYPES: InventoryMovementType[] = [
   "entrada",
@@ -68,4 +68,16 @@ export function expiryLabel(iso: string): string {
   if (isExpired(iso)) return "Vencido";
   if (isExpiringSoon(iso)) return "Por vencer";
   return "Vigente";
+}
+
+export function stockTone(row: ProductStock): BadgeTone {
+  if (row.stock <= 0) return "danger";
+  if (row.stock <= row.low_stock_threshold) return "warning";
+  return "success";
+}
+
+export function stockLabel(row: ProductStock): string {
+  if (row.stock <= 0) return "Sin stock";
+  if (row.stock <= row.low_stock_threshold) return "Bajo mínimo";
+  return "Disponible";
 }

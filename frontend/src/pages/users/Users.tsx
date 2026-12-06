@@ -1,5 +1,6 @@
-/* Users screen: staff list with search and role filters, create/edit dialog and
-   guarded deletion that never lets an administrator remove their own account. */
+/* Users screen: staff list with search and role filters, create/edit dialog,
+   slide-in user detail panel and guarded deletion that never lets an administrator
+   remove their own account. */
 
 import { useState } from "react";
 import { Pencil, Plus, Search, Trash2, UserRound } from "lucide-react";
@@ -18,6 +19,8 @@ import {
 } from "@/components/ui";
 import type { Column, SelectOption } from "@/components/ui";
 import { UserModal } from "@/components/users/UserModal";
+import { UserPanel } from "@/components/users/UserPanel";
+import { SELF_DELETE_TITLE } from "@/components/users/userGuard";
 import { useUsersQuery } from "@/components/users/useUsersQuery";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 import { useAuthStore } from "@/lib/auth/store";
@@ -30,8 +33,6 @@ const ROLE_FILTER_OPTIONS: SelectOption[] = [
   { value: "", label: "Todos" },
   ...ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] })),
 ];
-
-const SELF_DELETE_TITLE = "No podés eliminar tu propia cuenta.";
 
 function toRoleFilter(value: string): Role | undefined {
   return ROLES.find((role) => role === value);
@@ -63,6 +64,7 @@ export function Users() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<User | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
+  const [detailTarget, setDetailTarget] = useState<User | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   function openCreate() {
@@ -141,7 +143,11 @@ export function Users() {
               size="icon"
               aria-label={`Editar ${row.name}`}
               title={`Editar ${row.name}`}
-              onClick={() => openEdit(row)}
+              onClick={(event) => {
+                event.stopPropagation();
+                openEdit(row);
+              }}
+              onKeyDown={(event) => event.stopPropagation()}
             >
               <Pencil size={16} aria-hidden="true" />
             </Button>
@@ -152,7 +158,11 @@ export function Users() {
                 size="icon"
                 aria-label={`Eliminar ${row.name}`}
                 disabled={isSelf}
-                onClick={() => setDeleteTarget(row)}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setDeleteTarget(row);
+                }}
+                onKeyDown={(event) => event.stopPropagation()}
               >
                 <Trash2 size={16} className={styles.deleteIcon} aria-hidden="true" />
               </Button>
@@ -201,6 +211,7 @@ export function Users() {
         loading={loading}
         error={error ?? undefined}
         onRetry={refresh}
+        onRowClick={(user) => setDetailTarget(user)}
         emptyIcon={UserRound}
         emptyTitle="Sin usuarios"
         emptyMessage="No hay cuentas que coincidan con el filtro. Usá «Nuevo usuario» para dar de alta la primera."
@@ -212,6 +223,21 @@ export function Users() {
       />
 
       <UserModal open={modalOpen} user={editing} onClose={() => setModalOpen(false)} onSaved={refresh} />
+
+      <UserPanel
+        open={detailTarget !== null}
+        user={detailTarget}
+        isSelf={detailTarget?.id === currentUserId}
+        onClose={() => setDetailTarget(null)}
+        onEdit={(user) => {
+          setDetailTarget(null);
+          openEdit(user);
+        }}
+        onDelete={(user) => {
+          setDetailTarget(null);
+          setDeleteTarget(user);
+        }}
+      />
 
       <ConfirmDialog
         open={deleteTarget !== null}

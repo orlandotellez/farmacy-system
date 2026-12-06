@@ -1,12 +1,14 @@
 /* Batch view: paginated lot listing whose scope decides the endpoint, the empty
-   copy and whether expiry is the leading concern. */
+   copy and whether expiry is the leading concern, plus the row detail panel. */
 
+import { useState } from "react";
 import { CalendarClock, Package, PackageX } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Badge, DataTable, Pagination } from "@/components/ui";
 import type { Column } from "@/components/ui";
 import type { Batch } from "@/lib/api";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/utils/format";
+import { BatchPanel } from "./BatchPanel";
 import { useBatchesQuery } from "./useBatchesQuery";
 import type { BatchScope } from "./useBatchesQuery";
 import { expiryLabel, expiryTone } from "./inventoryOptions";
@@ -90,30 +92,36 @@ export interface BatchesViewProps {
 export function BatchesView({ scope, reloadToken }: BatchesViewProps) {
   const { items, loading, error, page, limit, total, totalPages, setPage, refresh } =
     useBatchesQuery(scope, reloadToken);
+  const [selected, setSelected] = useState<Batch | null>(null);
   const copy = SCOPE_COPY[scope];
 
   return (
-    <DataTable<Batch>
-      columns={COLUMNS}
-      rows={items}
-      rowKey={(row) => row.id}
-      loading={loading}
-      error={error ?? undefined}
-      onRetry={refresh}
-      emptyIcon={copy.icon}
-      emptyTitle={copy.emptyTitle}
-      emptyMessage={copy.emptyMessage}
-      footer={
-        <div className={styles.paginationSlot}>
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            total={total}
-            limit={limit}
-            onPageChange={setPage}
-          />
-        </div>
-      }
-    />
+    <>
+      <DataTable<Batch>
+        columns={COLUMNS}
+        rows={items}
+        rowKey={(row) => row.id}
+        loading={loading}
+        error={error ?? undefined}
+        onRetry={refresh}
+        onRowClick={(row) => setSelected(row)}
+        emptyIcon={copy.icon}
+        emptyTitle={copy.emptyTitle}
+        emptyMessage={copy.emptyMessage}
+        footer={
+          <div className={styles.paginationSlot}>
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              total={total}
+              limit={limit}
+              onPageChange={setPage}
+            />
+          </div>
+        }
+      />
+
+      <BatchPanel open={selected !== null} batch={selected} onClose={() => setSelected(null)} />
+    </>
   );
 }

@@ -18,6 +18,7 @@ import {
 } from "@/components/ui";
 import type { Column, SelectOption } from "@/components/ui";
 import { SupplierModal } from "@/components/suppliers/SupplierModal";
+import { SupplierPanel } from "@/components/suppliers/SupplierPanel";
 import { useSuppliersQuery } from "@/components/suppliers/useSuppliersQuery";
 import { formatNumber } from "@/lib/utils/format";
 import styles from "./Suppliers.module.css";
@@ -64,17 +65,30 @@ export function Suppliers() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Supplier | null>(null);
+  const [selected, setSelected] = useState<Supplier | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Supplier | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   function openCreate() {
+    setSelected(null);
     setEditing(null);
     setModalOpen(true);
   }
 
+  function openDetail(supplier: Supplier) {
+    setModalOpen(false);
+    setSelected(supplier);
+  }
+
   function openEdit(supplier: Supplier) {
+    setSelected(null);
     setEditing(supplier);
     setModalOpen(true);
+  }
+
+  function openDelete(supplier: Supplier) {
+    setSelected(null);
+    setDeleteTarget(supplier);
   }
 
   async function confirmDelete() {
@@ -148,7 +162,10 @@ export function Suppliers() {
             variant="ghost"
             size="icon"
             aria-label={`Editar ${row.name}`}
-            onClick={() => openEdit(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              openEdit(row);
+            }}
           >
             <Pencil size={16} aria-hidden="true" />
           </Button>
@@ -158,7 +175,10 @@ export function Suppliers() {
             size="icon"
             className={styles.deleteButton}
             aria-label={`Eliminar ${row.name}`}
-            onClick={() => setDeleteTarget(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              openDelete(row);
+            }}
           >
             <Trash2 size={16} aria-hidden="true" />
           </Button>
@@ -205,6 +225,7 @@ export function Suppliers() {
         loading={loading}
         error={error ?? undefined}
         onRetry={refresh}
+        onRowClick={openDetail}
         emptyIcon={Truck}
         emptyTitle="Sin proveedores"
         emptyMessage="Todavía no hay proveedores registrados. Usá «Nuevo proveedor» para dar de alta el primero y asociarlo a tus medicamentos."
@@ -213,6 +234,13 @@ export function Suppliers() {
             <Pagination page={page} totalPages={totalPages} total={total} limit={limit} onPageChange={setPage} />
           </div>
         }
+      />
+
+      <SupplierPanel
+        supplier={selected}
+        onClose={() => setSelected(null)}
+        onEdit={openEdit}
+        onDelete={openDelete}
       />
 
       <SupplierModal

@@ -1,8 +1,8 @@
 /* Purchases screen: searchable order table with status gating for approval,
-   reception, cancellation and the read-only order detail. */
+   reception and cancellation, and the slide-in order detail panel. */
 
 import { useState } from "react";
-import { Ban, Check, Eye, PackageCheck, Plus, Search } from "lucide-react";
+import { Ban, Check, PackageCheck, Plus, Search } from "lucide-react";
 import { ApiError, purchasesApi } from "@/lib/api";
 import type { Purchase } from "@/lib/api";
 import {
@@ -19,7 +19,7 @@ import {
 import type { Column } from "@/components/ui";
 import { PurchaseModal } from "@/components/purchases/PurchaseModal";
 import { ReceivePurchaseModal } from "@/components/purchases/ReceivePurchaseModal";
-import { PurchaseDetailModal } from "@/components/purchases/PurchaseDetailModal";
+import { PurchasePanel } from "@/components/purchases/PurchasePanel";
 import { usePurchasesQuery } from "@/components/purchases/usePurchasesQuery";
 import {
   PURCHASE_STATUS_OPTIONS,
@@ -146,20 +146,9 @@ export function Purchases() {
       key: "actions",
       header: "Acciones",
       align: "right",
-      width: "164px",
+      width: "136px",
       render: (row) => (
         <span className={styles.actions}>
-          <span className={styles.actionSlot} title={`Ver detalle de ${row.number}`}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={`Ver detalle de ${row.number}`}
-              onClick={() => setDetailTarget(row)}
-            >
-              <Eye size={16} aria-hidden="true" />
-            </Button>
-          </span>
           <span
             className={styles.actionSlot}
             title={canApprove(row.status) ? "Aprobar orden" : approvalBlockedReason(row.status)}
@@ -170,7 +159,11 @@ export function Purchases() {
               size="icon"
               aria-label={`Aprobar ${row.number}`}
               disabled={!canApprove(row.status)}
-              onClick={() => setApproveTarget(row)}
+              onClick={(event) => {
+                event.stopPropagation();
+                setApproveTarget(row);
+              }}
+              onKeyDown={(event) => event.stopPropagation()}
             >
               <Check size={16} aria-hidden="true" />
             </Button>
@@ -185,7 +178,11 @@ export function Purchases() {
               size="icon"
               aria-label={`Recibir ${row.number}`}
               disabled={!canReceive(row.status)}
-              onClick={() => setReceiveTarget(row)}
+              onClick={(event) => {
+                event.stopPropagation();
+                setReceiveTarget(row);
+              }}
+              onKeyDown={(event) => event.stopPropagation()}
             >
               <PackageCheck size={16} aria-hidden="true" />
             </Button>
@@ -200,7 +197,11 @@ export function Purchases() {
               size="icon"
               aria-label={`Anular ${row.number}`}
               disabled={!canCancel(row.status)}
-              onClick={() => setCancelTarget(row)}
+              onClick={(event) => {
+                event.stopPropagation();
+                setCancelTarget(row);
+              }}
+              onKeyDown={(event) => event.stopPropagation()}
             >
               <Ban size={16} className={styles.cancelIcon} aria-hidden="true" />
             </Button>
@@ -248,6 +249,7 @@ export function Purchases() {
         loading={loading}
         error={error ?? undefined}
         onRetry={refresh}
+        onRowClick={(purchase) => setDetailTarget(purchase)}
         emptyIcon={PackageCheck}
         emptyTitle="Sin órdenes de compra"
         emptyMessage="Todavía no hay órdenes registradas. Usá «Nueva orden» para armar la primera."
@@ -277,10 +279,22 @@ export function Purchases() {
         onReceived={refresh}
       />
 
-      <PurchaseDetailModal
+      <PurchasePanel
         open={detailTarget !== null}
         purchase={detailTarget}
         onClose={() => setDetailTarget(null)}
+        onApprove={(purchase) => {
+          setDetailTarget(null);
+          setApproveTarget(purchase);
+        }}
+        onReceive={(purchase) => {
+          setDetailTarget(null);
+          setReceiveTarget(purchase);
+        }}
+        onCancel={(purchase) => {
+          setDetailTarget(null);
+          setCancelTarget(purchase);
+        }}
       />
 
       <ConfirmDialog

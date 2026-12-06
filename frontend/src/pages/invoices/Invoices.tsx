@@ -1,5 +1,6 @@
-/* Invoices screen: search and status filters, paginated comprobante table with
-   the issuance dialog, a read-only detail and the reasoned cancellation. */
+/* Invoices screen: search and status filters, paginated comprobante table whose
+   rows open the detail panel, the issuance dialog and the reasoned
+   cancellation. */
 
 import { useState } from "react";
 import { Ban, Eye, FileText, Plus, Search } from "lucide-react";
@@ -15,7 +16,7 @@ import {
 } from "@/components/ui";
 import type { Column, SelectOption } from "@/components/ui";
 import { CancelInvoiceDialog } from "@/components/invoices/CancelInvoiceDialog";
-import { InvoiceDetailModal } from "@/components/invoices/InvoiceDetailModal";
+import { InvoicePanel } from "@/components/invoices/InvoicePanel";
 import { InvoiceModal } from "@/components/invoices/InvoiceModal";
 import {
   invoiceStatusLabel,
@@ -60,8 +61,13 @@ export function Invoices() {
   } = useInvoicesQuery();
 
   const [createOpen, setCreateOpen] = useState(false);
-  const [detailInvoice, setDetailInvoice] = useState<Invoice | null>(null);
+  const [panelInvoice, setPanelInvoice] = useState<Invoice | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Invoice | null>(null);
+
+  function cancelFromPanel(invoice: Invoice) {
+    setPanelInvoice(null);
+    setCancelTarget(invoice);
+  }
 
   const columns: Column<Invoice>[] = [
     {
@@ -119,7 +125,10 @@ export function Invoices() {
             variant="ghost"
             size="icon"
             aria-label={`Ver la factura ${row.number}`}
-            onClick={() => setDetailInvoice(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              setPanelInvoice(row);
+            }}
           >
             <Eye size={16} aria-hidden="true" />
           </Button>
@@ -129,7 +138,10 @@ export function Invoices() {
               variant="ghost"
               size="icon"
               aria-label={`Anular la factura ${row.number}`}
-              onClick={() => setCancelTarget(row)}
+              onClick={(event) => {
+                event.stopPropagation();
+                setCancelTarget(row);
+              }}
             >
               <Ban size={16} className={styles.cancelIcon} aria-hidden="true" />
             </Button>
@@ -177,6 +189,7 @@ export function Invoices() {
         loading={loading}
         error={error ?? undefined}
         onRetry={refresh}
+        onRowClick={setPanelInvoice}
         emptyIcon={FileText}
         emptyTitle="Sin facturas"
         emptyMessage="No hay comprobantes que coincidan con los filtros. Emití una factura desde una venta completada con «Emitir factura»."
@@ -199,10 +212,10 @@ export function Invoices() {
         onCreated={refresh}
       />
 
-      <InvoiceDetailModal
-        open={detailInvoice !== null}
-        invoice={detailInvoice}
-        onClose={() => setDetailInvoice(null)}
+      <InvoicePanel
+        invoice={panelInvoice}
+        onClose={() => setPanelInvoice(null)}
+        onCancel={cancelFromPanel}
       />
 
       <CancelInvoiceDialog

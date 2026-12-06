@@ -18,6 +18,7 @@ import {
 } from "@/components/ui";
 import type { BadgeTone, Column, SelectOption } from "@/components/ui";
 import { MedicineModal } from "@/components/medicines/MedicineModal";
+import { MedicinePanel } from "@/components/medicines/MedicinePanel";
 import { useMedicinesQuery } from "@/components/medicines/useMedicinesQuery";
 import { formatCurrency, formatNumber } from "@/lib/utils/format";
 import styles from "./Medicines.module.css";
@@ -91,17 +92,30 @@ export function Medicines() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Medicine | null>(null);
+  const [selected, setSelected] = useState<Medicine | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Medicine | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   function openCreate() {
+    setSelected(null);
     setEditing(null);
     setModalOpen(true);
   }
 
+  function openDetail(medicine: Medicine) {
+    setModalOpen(false);
+    setSelected(medicine);
+  }
+
   function openEdit(medicine: Medicine) {
+    setSelected(null);
     setEditing(medicine);
     setModalOpen(true);
+  }
+
+  function openDelete(medicine: Medicine) {
+    setSelected(null);
+    setDeleteTarget(medicine);
   }
 
   async function confirmDelete() {
@@ -180,7 +194,10 @@ export function Medicines() {
             variant="ghost"
             size="icon"
             aria-label={`Editar ${row.commercial_name}`}
-            onClick={() => openEdit(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              openEdit(row);
+            }}
           >
             <Pencil size={16} aria-hidden="true" />
           </Button>
@@ -189,7 +206,10 @@ export function Medicines() {
             variant="ghost"
             size="icon"
             aria-label={`Eliminar ${row.commercial_name}`}
-            onClick={() => setDeleteTarget(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              openDelete(row);
+            }}
           >
             <Trash2 size={16} className={styles.deleteIcon} aria-hidden="true" />
           </Button>
@@ -242,6 +262,7 @@ export function Medicines() {
         loading={loading}
         error={error ?? undefined}
         onRetry={refresh}
+        onRowClick={openDetail}
         emptyIcon={Pill}
         emptyTitle="Catálogo vacío"
         emptyMessage="Todavía no hay medicamentos registrados. Usá «Nuevo medicamento» para dar de alta el primero y empezar a vender."
@@ -250,6 +271,13 @@ export function Medicines() {
             <Pagination page={page} totalPages={totalPages} total={total} limit={limit} onPageChange={setPage} />
           </div>
         }
+      />
+
+      <MedicinePanel
+        medicine={selected}
+        onClose={() => setSelected(null)}
+        onEdit={openEdit}
+        onDelete={openDelete}
       />
 
       <MedicineModal

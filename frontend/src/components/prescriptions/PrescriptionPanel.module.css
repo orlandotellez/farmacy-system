@@ -1,0 +1,60 @@
+/* Prescription panel layout: status row, grouped summary and the authorized
+   item table below the detail list. */
+
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.validated {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--success);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.mutedNote {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.itemsTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.itemName {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.itemValue {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.mutedValue {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}

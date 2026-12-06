@@ -17,6 +17,7 @@ export interface MovementModalProps {
   open: boolean;
   onClose(): void;
   onSaved(): void;
+  initialMedicine?: { id: string; name: string } | null;
 }
 
 interface MovementFormState {
@@ -67,9 +68,11 @@ function validate(form: MovementFormState): FieldErrors {
   return errors;
 }
 
-export function MovementModal({ open, onClose, onSaved }: MovementModalProps) {
+export function MovementModal({ open, onClose, onSaved, initialMedicine }: MovementModalProps) {
   const formId = useId();
   const toast = useToast();
+  const initialMedicineId = initialMedicine?.id ?? "";
+  const initialMedicineName = initialMedicine?.name ?? "";
 
   const [form, setForm] = useState<MovementFormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -80,11 +83,11 @@ export function MovementModal({ open, onClose, onSaved }: MovementModalProps) {
 
   useEffect(() => {
     if (!open) return;
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM, medicineId: initialMedicineId });
     setErrors({});
     setServerError(null);
     setSaving(false);
-  }, [open]);
+  }, [open, initialMedicineId]);
 
   useEffect(() => {
     if (!open || form.medicineId.length === 0) {
@@ -198,6 +201,7 @@ export function MovementModal({ open, onClose, onSaved }: MovementModalProps) {
         <MedicinePicker
           label="Medicamento *"
           value={form.medicineId}
+          initialLabel={initialMedicineName.length > 0 ? initialMedicineName : undefined}
           error={errors.medicineId}
           onChange={(value) => {
             setForm((current) => ({ ...current, medicineId: value, batchId: "" }));

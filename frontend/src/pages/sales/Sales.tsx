@@ -1,5 +1,6 @@
 /* Sales history screen: date range and payment/status filters, range totals
-   strip, paginated sale table with detail and reasoned cancellation. */
+   strip, paginated sale table whose rows open the receipt-style detail panel
+   and the reasoned cancellation dialog. */
 
 import { useState } from "react";
 import { Ban, Ellipsis, Eye, Receipt } from "lucide-react";
@@ -15,7 +16,7 @@ import {
 } from "@/components/ui";
 import type { Column, SelectOption } from "@/components/ui";
 import { CancelSaleDialog } from "@/components/sales/CancelSaleDialog";
-import { SaleDetailModal } from "@/components/sales/SaleDetailModal";
+import { SalePanel } from "@/components/sales/SalePanel";
 import { useSalesQuery } from "@/components/sales/useSalesQuery";
 import { PAYMENT_METHOD_OPTIONS, paymentMethodLabel, shortSaleId } from "@/components/pos/SaleSummary";
 import { formatCurrency, formatDateTime, formatNumber } from "@/lib/utils/format";
@@ -85,8 +86,13 @@ export function Sales() {
     refresh,
   } = useSalesQuery();
 
-  const [detailSale, setDetailSale] = useState<Sale | null>(null);
+  const [panelSale, setPanelSale] = useState<Sale | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Sale | null>(null);
+
+  function cancelFromPanel(sale: Sale) {
+    setPanelSale(null);
+    setCancelTarget(sale);
+  }
 
   const columns: Column<Sale>[] = [
     {
@@ -148,7 +154,10 @@ export function Sales() {
             variant="ghost"
             size="icon"
             aria-label={`Ver detalle de la venta ${shortSaleId(row.id)}`}
-            onClick={() => setDetailSale(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              setPanelSale(row);
+            }}
           >
             <Eye size={16} aria-hidden="true" />
           </Button>
@@ -158,7 +167,10 @@ export function Sales() {
               variant="ghost"
               size="icon"
               aria-label={`Anular la venta ${shortSaleId(row.id)}`}
-              onClick={() => setCancelTarget(row)}
+              onClick={(event) => {
+                event.stopPropagation();
+                setCancelTarget(row);
+              }}
             >
               <Ban size={16} className={styles.cancelIcon} aria-hidden="true" />
             </Button>
@@ -245,6 +257,7 @@ export function Sales() {
         loading={loading}
         error={error ?? undefined}
         onRetry={refresh}
+        onRowClick={setPanelSale}
         emptyIcon={Receipt}
         emptyTitle="Sin ventas en el rango"
         emptyMessage="No hay ventas que coincidan con los filtros. Ajustá las fechas, el método de pago o el estado, o registrá una venta desde el punto de venta."
@@ -261,11 +274,7 @@ export function Sales() {
         }
       />
 
-      <SaleDetailModal
-        open={detailSale !== null}
-        sale={detailSale}
-        onClose={() => setDetailSale(null)}
-      />
+      <SalePanel sale={panelSale} onClose={() => setPanelSale(null)} onCancel={cancelFromPanel} />
 
       <CancelSaleDialog
         open={cancelTarget !== null}

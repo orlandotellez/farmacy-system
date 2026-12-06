@@ -16,6 +16,7 @@ import {
 } from "@/components/ui";
 import type { Column } from "@/components/ui";
 import { CategoryModal } from "@/components/categories/CategoryModal";
+import { CategoryPanel } from "@/components/categories/CategoryPanel";
 import { useCategoriesQuery } from "@/components/categories/useCategoriesQuery";
 import { formatNumber } from "@/lib/utils/format";
 import styles from "./Categories.module.css";
@@ -42,17 +43,30 @@ export function Categories() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
+  const [selected, setSelected] = useState<Category | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Category | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   function openCreate() {
+    setSelected(null);
     setEditing(null);
     setModalOpen(true);
   }
 
+  function openDetail(category: Category) {
+    setModalOpen(false);
+    setSelected(category);
+  }
+
   function openEdit(category: Category) {
+    setSelected(null);
     setEditing(category);
     setModalOpen(true);
+  }
+
+  function openDelete(category: Category) {
+    setSelected(null);
+    setDeleteTarget(category);
   }
 
   async function confirmDelete() {
@@ -104,7 +118,10 @@ export function Categories() {
             variant="ghost"
             size="icon"
             aria-label={`Editar ${row.name}`}
-            onClick={() => openEdit(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              openEdit(row);
+            }}
           >
             <Pencil size={16} aria-hidden="true" />
           </Button>
@@ -114,7 +131,10 @@ export function Categories() {
             size="icon"
             className={styles.deleteButton}
             aria-label={`Eliminar ${row.name}`}
-            onClick={() => setDeleteTarget(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              openDelete(row);
+            }}
           >
             <Trash2 size={16} aria-hidden="true" />
           </Button>
@@ -155,6 +175,7 @@ export function Categories() {
         loading={loading}
         error={error ?? undefined}
         onRetry={refresh}
+        onRowClick={openDetail}
         emptyIcon={Tags}
         emptyTitle="Sin categorías"
         emptyMessage="Todavía no hay categorías registradas. Usá «Nueva categoría» para crear la primera y agrupar tus medicamentos."
@@ -163,6 +184,13 @@ export function Categories() {
             <Pagination page={page} totalPages={totalPages} total={total} limit={limit} onPageChange={setPage} />
           </div>
         }
+      />
+
+      <CategoryPanel
+        category={selected}
+        onClose={() => setSelected(null)}
+        onEdit={openEdit}
+        onDelete={openDelete}
       />
 
       <CategoryModal

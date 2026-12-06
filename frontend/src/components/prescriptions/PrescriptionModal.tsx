@@ -1,17 +1,18 @@
-/* Prescription create dialog: patient, doctor and dates plus a medicine item
-   builder mapped onto the prescriptions payload contract. */
+/* Prescription dialog for creating and editing a prescription: patient, doctor
+   and dates plus a medicine item builder mapped onto the payload contract. */
 
 import { useEffect, useId, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { CircleAlert, Plus, Search, Trash2 } from "lucide-react";
 import { ApiError, clientsApi, medicinesApi, prescriptionsApi } from "@/lib/api";
-import type { Client, Medicine, PrescriptionPayload } from "@/lib/api";
+import type { Client, Medicine, Prescription, PrescriptionPayload } from "@/lib/api";
 import { Button, Input, Modal, Select, Textarea, useToast } from "@/components/ui";
 import type { SelectOption } from "@/components/ui";
 import styles from "./PrescriptionModal.module.css";
 
 export interface PrescriptionModalProps {
   open: boolean;
+  prescription?: Prescription | null;
   onClose(): void;
   onSaved(): void;
 }
@@ -52,6 +53,31 @@ const EMPTY_FORM: PrescriptionFormState = {
 function describeMedicine(medicine: Medicine): string {
   const concentration = medicine.concentration?.trim();
   return concentration ? `${medicine.commercial_name} · ${concentration}` : medicine.commercial_name;
+}
+
+function toDateInput(value: string | null | undefined): string {
+  if (!value) return "";
+  return value.slice(0, 10);
+}
+
+function formFromPrescription(prescription: Prescription): PrescriptionFormState {
+  return {
+    number: prescription.number,
+    client_id: prescription.client_id ?? "",
+    doctor_name: prescription.doctor_name ?? "",
+    medical_center: prescription.medical_center ?? "",
+    issue_date: toDateInput(prescription.issue_date),
+    expiry_date: toDateInput(prescription.expiry_date),
+    notes: prescription.notes ?? "",
+  };
+}
+
+function itemsFromPrescription(prescription: Prescription): ItemDraft[] {
+  return prescription.items.map((item) => ({
+    medicine_id: item.medicine_id,
+    medicine_name: item.medicine_name,
+    quantity: item.quantity,
+  }));
 }
 
 function validate(form: PrescriptionFormState, items: ItemDraft[]): FieldErrors {
@@ -106,9 +132,10 @@ function buildPayload(form: PrescriptionFormState, items: ItemDraft[]): Prescrip
   return payload;
 }
 
-export function PrescriptionModal({ open, onClose, onSaved }: PrescriptionModalProps) {
+export function PrescriptionModal({ open, prescription = null, onClose, onSaved }: PrescriptionModalProps) {
   const formId = useId();
   const toast = useToast();
+  const editing = prescription !== null;
 
   const [form, setForm] = useState<PrescriptionFormState>(EMPTY_FORM);
   const [items, setItems] = useState<ItemDraft[]>([]);
@@ -125,8 +152,8 @@ export function PrescriptionModal({ open, onClose, onSaved }: PrescriptionModalP
 
   useEffect(() => {
     if (!open) return;
-    setForm({ ...EMPTY_FORM });
-    setItems([]);
+    setForm(prescription ? formFromPrescription(prescription) : { ...EMPTY_FORM });
+    setItems(prescription ? itemsFromPrescription(prescription) : []);
     setErrors({});
     setServerError(null);
     setSaving(false);
@@ -134,7 +161,7 @@ export function PrescriptionModal({ open, onClose, onSaved }: PrescriptionModalP
     setSelectedMedicine(null);
     setQuantityText("1");
     setQuantityError(undefined);
-  }, [open]);
+  }, [open, prescription]);
 
   useEffect(() => {
     if (!open) return;
@@ -238,8 +265,13 @@ export function PrescriptionModal({ open, onClose, onSaved }: PrescriptionModalP
     setServerError(null);
 
     try {
-      await prescriptionsApi.create(buildPayload(form, items));
-      toast.success("Receta creada", form.number.trim());
+      if (prescription) {
+        await prescriptionsApi.update(prescription.id, buildPayload(form, items));
+        toast.success("Receta actualizada", form.number.trim());
+      } else {
+        await prescriptionsApi.create(buildPayload(form, items));
+        toast.success("Receta creada", form.number.trim());
+      }
       onSaved();
       onClose();
     } catch (cause) {
@@ -275,15 +307,19 @@ export function PrescriptionModal({ open, onClose, onSaved }: PrescriptionModalP
       open={open}
       onClose={onClose}
       size="lg"
-      title="Nueva receta"
-      subtitle="Registrá la prescripción médica y los medicamentos autorizados para despachar."
+      title={editing ? `Editar receta ${prescription?.number ?? ""}`.trim() : "Nueva receta"}
+      subtitle={
+        editing
+          ? "Actualizá la prescripción médica y los medicamentos mientras siga pendiente de validación."
+          : "Registrá la prescripción médica y los medicamentos autorizados para despachar."
+      }
       footer={
         <>
           <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" form={formId} loading={saving}>
-            Guardar
+            {editing ? "Guardar cambios" : "Guardar"}
           </Button>
         </>
       }

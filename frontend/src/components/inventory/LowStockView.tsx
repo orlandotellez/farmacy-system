@@ -1,5 +1,5 @@
 /* Low-stock view: backend alert list returned without pagination, with its own
-   retry counter and a caption that surfaces the reported count. */
+   retry counter, a caption that surfaces the reported count and the row detail panel. */
 
 import { useCallback, useEffect, useState } from "react";
 import { TriangleAlert } from "lucide-react";
@@ -8,6 +8,9 @@ import type { ProductStock } from "@/lib/api";
 import { Badge, DataTable } from "@/components/ui";
 import type { Column } from "@/components/ui";
 import { formatNumber } from "@/lib/utils/format";
+import { StockPanel } from "./StockPanel";
+import { MovementModal } from "./MovementModal";
+import { stockLabel, stockTone } from "./inventoryOptions";
 import styles from "./inventoryTables.module.css";
 
 const LOAD_ERROR = "No se pudo cargar el stock bajo";
@@ -33,11 +36,7 @@ const COLUMNS: Column<ProductStock>[] = [
   {
     key: "status",
     header: "Estado",
-    render: (row) => (
-      <Badge tone={row.stock <= 0 ? "danger" : "warning"}>
-        {row.stock <= 0 ? "Sin stock" : "Bajo mínimo"}
-      </Badge>
-    ),
+    render: (row) => <Badge tone={stockTone(row)}>{stockLabel(row)}</Badge>,
   },
 ];
 
@@ -51,6 +50,8 @@ export function LowStockView({ reloadToken }: LowStockViewProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
+  const [selected, setSelected] = useState<ProductStock | null>(null);
+  const [movementTarget, setMovementTarget] = useState<ProductStock | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -99,9 +100,34 @@ export function LowStockView({ reloadToken }: LowStockViewProps) {
         loading={loading}
         error={error ?? undefined}
         onRetry={retry}
+        onRowClick={(row) => setSelected(row)}
         emptyIcon={TriangleAlert}
         emptyTitle="Sin alertas de stock"
         emptyMessage="Ningún medicamento está en o por debajo de su umbral mínimo."
+      />
+
+      <StockPanel
+        open={selected !== null}
+        stock={selected}
+        onClose={() => setSelected(null)}
+        onMovement={(row) => {
+          setSelected(null);
+          setMovementTarget(row);
+        }}
+      />
+
+      <MovementModal
+        open={movementTarget !== null}
+        initialMedicine={
+          movementTarget === null
+            ? null
+            : { id: movementTarget.medicine_id, name: movementTarget.medicine_name }
+        }
+        onClose={() => setMovementTarget(null)}
+        onSaved={() => {
+          setMovementTarget(null);
+          retry();
+        }}
       />
     </>
   );

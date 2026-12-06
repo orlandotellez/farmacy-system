@@ -1,13 +1,16 @@
-/* Stock view: paginated medicine stock with its low-stock threshold and the
-   availability badge derived from both values. */
+/* Stock view: paginated medicine stock with its low-stock threshold, the
+   availability badge and the per-row detail panel that opens stock movements. */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Pill } from "lucide-react";
 import { Badge, DataTable, Pagination } from "@/components/ui";
-import type { BadgeTone, Column } from "@/components/ui";
+import type { Column } from "@/components/ui";
 import { useMedicinesQuery } from "@/components/medicines/useMedicinesQuery";
 import type { Medicine, ProductStock } from "@/lib/api";
 import { formatNumber } from "@/lib/utils/format";
+import { StockPanel } from "./StockPanel";
+import { MovementModal } from "./MovementModal";
+import { stockLabel, stockTone } from "./inventoryOptions";
 import styles from "./inventoryTables.module.css";
 
 function toProductStock(medicine: Medicine): ProductStock {
@@ -18,18 +21,6 @@ function toProductStock(medicine: Medicine): ProductStock {
     low_stock_threshold: medicine.low_stock_threshold,
     is_low_stock: medicine.stock <= medicine.low_stock_threshold,
   };
-}
-
-function stockTone(row: ProductStock): BadgeTone {
-  if (row.stock <= 0) return "danger";
-  if (row.is_low_stock) return "warning";
-  return "success";
-}
-
-function stockLabel(row: ProductStock): string {
-  if (row.stock <= 0) return "Sin stock";
-  if (row.is_low_stock) return "Bajo mínimo";
-  return "Disponible";
 }
 
 const COLUMNS: Column<ProductStock>[] = [
@@ -64,33 +55,62 @@ export interface StockViewProps {
 export function StockView({ reloadToken }: StockViewProps) {
   const { items, loading, error, page, limit, total, totalPages, setPage, refresh } =
     useMedicinesQuery();
+  const [selected, setSelected] = useState<ProductStock | null>(null);
+  const [movementTarget, setMovementTarget] = useState<ProductStock | null>(null);
 
   useEffect(() => {
     if (reloadToken > 0) refresh();
   }, [reloadToken, refresh]);
 
   return (
-    <DataTable<ProductStock>
-      columns={COLUMNS}
-      rows={items.map(toProductStock)}
-      rowKey={(row) => row.medicine_id}
-      loading={loading}
-      error={error ?? undefined}
-      onRetry={refresh}
-      emptyIcon={Pill}
-      emptyTitle="Sin medicamentos en el catálogo"
-      emptyMessage="Registrá medicamentos en el catálogo para ver su stock y su umbral acá."
-      footer={
-        <div className={styles.paginationSlot}>
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            total={total}
-            limit={limit}
-            onPageChange={setPage}
-          />
-        </div>
-      }
-    />
+    <>
+      <DataTable<ProductStock>
+        columns={COLUMNS}
+        rows={items.map(toProductStock)}
+        rowKey={(row) => row.medicine_id}
+        loading={loading}
+        error={error ?? undefined}
+        onRetry={refresh}
+        onRowClick={(row) => setSelected(row)}
+        emptyIcon={Pill}
+        emptyTitle="Sin medicamentos en el catálogo"
+        emptyMessage="Registrá medicamentos en el catálogo para ver su stock y su umbral acá."
+        footer={
+          <div className={styles.paginationSlot}>
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              total={total}
+              limit={limit}
+              onPageChange={setPage}
+            />
+          </div>
+        }
+      />
+
+      <StockPanel
+        open={selected !== null}
+        stock={selected}
+        onClose={() => setSelected(null)}
+        onMovement={(row) => {
+          setSelected(null);
+          setMovementTarget(row);
+        }}
+      />
+
+      <MovementModal
+        open={movementTarget !== null}
+        initialMedicine={
+          movementTarget === null
+            ? null
+            : { id: movementTarget.medicine_id, name: movementTarget.medicine_name }
+        }
+        onClose={() => setMovementTarget(null)}
+        onSaved={() => {
+          setMovementTarget(null);
+          refresh();
+        }}
+      />
+    </>
   );
 }

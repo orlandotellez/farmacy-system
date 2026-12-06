@@ -1,5 +1,5 @@
-/* Prescriptions screen: search and status toolbar, paginated table with
-   validate/view/delete actions and the create and detail dialogs. */
+/* Prescriptions screen: search and status toolbar, paginated table whose rows
+   open the detail panel, the create/edit dialog and the confirmations. */
 
 import { useState } from "react";
 import { CheckCircle2, Eye, Plus, Search, Trash2 } from "lucide-react";
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui";
 import type { BadgeTone, Column, SelectOption } from "@/components/ui";
 import { PrescriptionModal } from "@/components/prescriptions/PrescriptionModal";
-import { PrescriptionDetailModal } from "@/components/prescriptions/PrescriptionDetailModal";
+import { PrescriptionPanel } from "@/components/prescriptions/PrescriptionPanel";
 import { usePrescriptionsQuery } from "@/components/prescriptions/usePrescriptionsQuery";
 import { formatDate, formatNumber } from "@/lib/utils/format";
 import styles from "./Prescriptions.module.css";
@@ -81,11 +81,38 @@ export function Prescriptions() {
   const toast = useToast();
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [detailTarget, setDetailTarget] = useState<Prescription | null>(null);
+  const [editTarget, setEditTarget] = useState<Prescription | null>(null);
+  const [panelTarget, setPanelTarget] = useState<Prescription | null>(null);
   const [validateTarget, setValidateTarget] = useState<Prescription | null>(null);
   const [validating, setValidating] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Prescription | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  function closeModal() {
+    setModalOpen(false);
+    setEditTarget(null);
+  }
+
+  function openCreate() {
+    setEditTarget(null);
+    setModalOpen(true);
+  }
+
+  function editFromPanel(prescription: Prescription) {
+    setPanelTarget(null);
+    setEditTarget(prescription);
+    setModalOpen(true);
+  }
+
+  function validateFromPanel(prescription: Prescription) {
+    setPanelTarget(null);
+    setValidateTarget(prescription);
+  }
+
+  function deleteFromPanel(prescription: Prescription) {
+    setPanelTarget(null);
+    setDeleteTarget(prescription);
+  }
 
   async function confirmValidate() {
     if (!validateTarget) return;
@@ -178,7 +205,10 @@ export function Prescriptions() {
               variant="ghost"
               size="icon"
               aria-label={`Validar la receta ${row.number}`}
-              onClick={() => setValidateTarget(row)}
+              onClick={(event) => {
+                event.stopPropagation();
+                setValidateTarget(row);
+              }}
             >
               <CheckCircle2 size={16} className={styles.validateIcon} aria-hidden="true" />
             </Button>
@@ -188,7 +218,10 @@ export function Prescriptions() {
             variant="ghost"
             size="icon"
             aria-label={`Ver el detalle de la receta ${row.number}`}
-            onClick={() => setDetailTarget(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              setPanelTarget(row);
+            }}
           >
             <Eye size={16} aria-hidden="true" />
           </Button>
@@ -197,7 +230,10 @@ export function Prescriptions() {
             variant="ghost"
             size="icon"
             aria-label={`Eliminar la receta ${row.number}`}
-            onClick={() => setDeleteTarget(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              setDeleteTarget(row);
+            }}
           >
             <Trash2 size={16} className={styles.deleteIcon} aria-hidden="true" />
           </Button>
@@ -213,7 +249,7 @@ export function Prescriptions() {
         title="Recetas"
         subtitle={describeTotal(total)}
         actions={
-          <Button type="button" variant="primary" icon={Plus} onClick={() => setModalOpen(true)}>
+          <Button type="button" variant="primary" icon={Plus} onClick={openCreate}>
             Nueva receta
           </Button>
         }
@@ -248,6 +284,7 @@ export function Prescriptions() {
         loading={loading}
         error={error ?? undefined}
         onRetry={refresh}
+        onRowClick={setPanelTarget}
         emptyIcon={CheckCircle2}
         emptyTitle="Sin recetas"
         emptyMessage="Todavía no hay recetas registradas. Usá «Nueva receta» para registrar la primera prescripción."
@@ -260,14 +297,17 @@ export function Prescriptions() {
 
       <PrescriptionModal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        prescription={editTarget}
+        onClose={closeModal}
         onSaved={refresh}
       />
 
-      <PrescriptionDetailModal
-        open={detailTarget !== null}
-        prescription={detailTarget}
-        onClose={() => setDetailTarget(null)}
+      <PrescriptionPanel
+        prescription={panelTarget}
+        onClose={() => setPanelTarget(null)}
+        onValidate={validateFromPanel}
+        onEdit={editFromPanel}
+        onDelete={deleteFromPanel}
       />
 
       <ConfirmDialog

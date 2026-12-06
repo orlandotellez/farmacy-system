@@ -18,6 +18,7 @@ export interface MedicinePickerProps {
   onChange(value: string): void;
   error?: string;
   disabled?: boolean;
+  initialLabel?: string;
 }
 
 export function MedicinePicker({
@@ -26,6 +27,7 @@ export function MedicinePicker({
   onChange,
   error,
   disabled = false,
+  initialLabel,
 }: MedicinePickerProps) {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -74,6 +76,13 @@ export function MedicinePicker({
       cancelled = true;
     };
   }, [debouncedSearch]);
+
+  useEffect(() => {
+    if (value.length === 0 || initialLabel === undefined) return;
+    setLabels((current) =>
+      current[value] === undefined ? { ...current, [value]: initialLabel } : current,
+    );
+  }, [value, initialLabel]);
 
   const options = useMemo<SelectOption[]>(() => {
     if (value.length === 0) return found;

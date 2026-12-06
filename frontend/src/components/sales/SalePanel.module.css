@@ -1,75 +1,56 @@
-/* Sale detail dialog layout: metadata grid, line item table and the receipt
-   totals block with cancellation notes. */
-
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
+/* Sale panel layout: status row, receipt detail groups, item table, totals block
+   and the cancellation note. */
 
 .statusRow {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
-.details {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  padding: var(--space-4);
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.itemsTitle {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.itemName {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.numeric {
+  color: var(--secondary-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.lineTotal {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--secondary);
 }
 
-.detailItem {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.detailLabel {
-  color: var(--muted-foreground);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.detailValue {
-  color: var(--foreground);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-
-.itemName {
-  font-weight: 500;
-  color: var(--foreground);
-}
-
-.numeric {
-  font-variant-numeric: tabular-nums;
-  color: var(--secondary-foreground);
-}
-
-.lineTotal {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  color: var(--foreground);
-}
-
-.footer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  width: 100%;
-  padding-top: var(--space-1);
-}
-
-.footerRow {
+.totalsRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -78,23 +59,23 @@
   font-size: var(--text-sm);
 }
 
-.footerValue {
-  font-variant-numeric: tabular-nums;
+.totalsValue {
   color: var(--foreground);
+  font-variant-numeric: tabular-nums;
 }
 
-.footerTotal {
+.totalsTotal {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   padding-top: var(--space-2);
   border-top: 1px solid var(--border);
-  font-weight: 600;
   color: var(--foreground);
+  font-weight: 600;
 }
 
-.footerTotalValue {
+.totalsTotalValue {
   font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
 }
@@ -103,6 +84,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  margin-top: var(--space-4);
   padding: var(--space-3) var(--space-4);
   border: 1px solid color-mix(in srgb, var(--destructive) 32%, transparent);
   border-radius: var(--radius-lg);
@@ -123,10 +105,4 @@
 .cancellationReason {
   color: var(--foreground);
   font-size: var(--text-sm);
-}
-
-@media (max-width: 640px) {
-  .details {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

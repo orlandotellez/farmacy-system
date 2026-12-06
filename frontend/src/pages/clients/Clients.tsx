@@ -1,5 +1,5 @@
-/* Clients screen: search toolbar, paginated table with history/edit/delete
-   actions, the client dialog and the purchase history panel. */
+/* Clients screen: search toolbar, paginated table whose rows open the client
+   detail panel, the client dialog and the purchase history panel. */
 
 import { useState } from "react";
 import { History, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
@@ -18,6 +18,7 @@ import {
 import type { Column } from "@/components/ui";
 import { ClientModal } from "@/components/clients/ClientModal";
 import { ClientHistoryPanel } from "@/components/clients/ClientHistoryPanel";
+import { ClientPanel } from "@/components/clients/ClientPanel";
 import { useClientsQuery } from "@/components/clients/useClientsQuery";
 import { formatNumber } from "@/lib/utils/format";
 import styles from "./Clients.module.css";
@@ -59,6 +60,7 @@ export function Clients() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
+  const [panelClient, setPanelClient] = useState<Client | null>(null);
   const [historyTarget, setHistoryTarget] = useState<Client | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Client | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -71,6 +73,21 @@ export function Clients() {
   function openEdit(client: Client) {
     setEditing(client);
     setModalOpen(true);
+  }
+
+  function editFromPanel(client: Client) {
+    setPanelClient(null);
+    openEdit(client);
+  }
+
+  function deleteFromPanel(client: Client) {
+    setPanelClient(null);
+    setDeleteTarget(client);
+  }
+
+  function historyFromPanel(client: Client) {
+    setPanelClient(null);
+    setHistoryTarget(client);
   }
 
   async function confirmDelete() {
@@ -143,7 +160,10 @@ export function Clients() {
             variant="ghost"
             size="icon"
             aria-label={`Ver historial de ${row.full_name}`}
-            onClick={() => setHistoryTarget(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              setHistoryTarget(row);
+            }}
           >
             <History size={16} aria-hidden="true" />
           </Button>
@@ -152,7 +172,10 @@ export function Clients() {
             variant="ghost"
             size="icon"
             aria-label={`Editar ${row.full_name}`}
-            onClick={() => openEdit(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              openEdit(row);
+            }}
           >
             <Pencil size={16} aria-hidden="true" />
           </Button>
@@ -161,7 +184,10 @@ export function Clients() {
             variant="ghost"
             size="icon"
             aria-label={`Eliminar ${row.full_name}`}
-            onClick={() => setDeleteTarget(row)}
+            onClick={(event) => {
+              event.stopPropagation();
+              setDeleteTarget(row);
+            }}
           >
             <Trash2 size={16} className={styles.deleteIcon} aria-hidden="true" />
           </Button>
@@ -204,6 +230,7 @@ export function Clients() {
         loading={loading}
         error={error ?? undefined}
         onRetry={refresh}
+        onRowClick={setPanelClient}
         emptyIcon={Users}
         emptyTitle="Sin clientes"
         emptyMessage="Todavía no hay clientes registrados. Usá «Nuevo cliente» para crear el primero y asociarle ventas y recetas."
@@ -219,6 +246,14 @@ export function Clients() {
         client={editing}
         onClose={() => setModalOpen(false)}
         onSaved={refresh}
+      />
+
+      <ClientPanel
+        client={panelClient}
+        onClose={() => setPanelClient(null)}
+        onEdit={editFromPanel}
+        onDelete={deleteFromPanel}
+        onHistory={historyFromPanel}
       />
 
       <ClientHistoryPanel
