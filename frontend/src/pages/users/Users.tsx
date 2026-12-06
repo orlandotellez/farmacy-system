@@ -1,0 +1,230 @@
+/* Users screen: staff list with search and role filters, create/edit dialog and
+   guarded deletion that never lets an administrator remove their own account. */
+
+import { useState } from "react";
+import { Pencil, Plus, Search, Trash2, UserRound } from "lucide-react";
+import { ApiError, usersApi } from "@/lib/api";
+import type { Role, User } from "@/lib/api";
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  DataTable,
+  Input,
+  PageTitle,
+  Pagination,
+  Select,
+  useToast,
+} from "@/components/ui";
+import type { Column, SelectOption } from "@/components/ui";
+import { UserModal } from "@/components/users/UserModal";
+import { useUsersQuery } from "@/components/users/useUsersQuery";
+import { ROLE_LABELS } from "@/lib/auth/roles";
+import { useAuthStore } from "@/lib/auth/store";
+import { formatDate, formatNumber } from "@/lib/utils/format";
+import styles from "./Users.module.css";
+
+const ROLES: Role[] = ["admin", "farmaceutico", "cajero", "bodeguero"];
+
+const ROLE_FILTER_OPTIONS: SelectOption[] = [
+  { value: "", label: "Todos" },
+  ...ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] })),
+];
+
+const SELF_DELETE_TITLE = "No podés eliminar tu propia cuenta.";
+
+function toRoleFilter(value: string): Role | undefined {
+  return ROLES.find((role) => role === value);
+}
+
+function describeTotal(total: number): string {
+  return total === 1 ? "1 usuario registrado" : `${formatNumber(total)} usuarios registrados`;
+}
+
+export function Users() {
+  const {
+    items,
+    loading,
+    error,
+    page,
+    limit,
+    total,
+    totalPages,
+    search,
+    role,
+    setSearch,
+    setRole,
+    setPage,
+    refresh,
+  } = useUsersQuery();
+  const toast = useToast();
+  const currentUserId = useAuthStore((state) => state.user?.id);
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<User | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  function openCreate() {
+    setEditing(null);
+    setModalOpen(true);
+  }
+
+  function openEdit(user: User) {
+    setEditing(user);
+    setModalOpen(true);
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+
+    setDeleting(true);
+    try {
+      await usersApi.remove(deleteTarget.id);
+      toast.success("Usuario eliminado", deleteTarget.name);
+      setDeleteTarget(null);
+      refresh();
+    } catch (cause) {
+      toast.error(
+        "No se pudo eliminar el usuario",
+        ApiError.isApiError(cause) ? cause.message : "Intentá de nuevo en unos segundos.",
+      );
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  const columns: Column<User>[] = [
+    {
+      key: "name",
+      header: "Usuario",
+      render: (row) => (
+        <div className={styles.userCell}>
+          <span className={styles.userName}>{row.name}</span>
+          <span className={styles.userEmail}>{row.email}</span>
+        </div>
+      ),
+    },
+    {
+      key: "role",
+      header: "Rol",
+      render: (row) => <Badge tone="neutral">{ROLE_LABELS[row.role]}</Badge>,
+    },
+    {
+      key: "email_verified",
+      header: "Estado",
+      render: (row) =>
+        row.email_verified ? (
+          <Badge tone="success">Verificado</Badge>
+        ) : (
+          <Badge tone="warning">Sin verificar</Badge>
+        ),
+    },
+    {
+      key: "created_at",
+      header: "Alta",
+      render: (row) => <span className={styles.date}>{formatDate(row.created_at)}</span>,
+    },
+    {
+      key: "actions",
+      header: "Acciones",
+      align: "right",
+      width: "108px",
+      render: (row) => {
+        const isSelf = row.id === currentUserId;
+
+        return (
+          <span className={styles.actions}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={`Editar ${row.name}`}
+              title={`Editar ${row.name}`}
+              onClick={() => openEdit(row)}
+            >
+              <Pencil size={16} aria-hidden="true" />
+            </Button>
+            <span className={styles.actionSlot} title={isSelf ? SELF_DELETE_TITLE : `Eliminar ${row.name}`}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={`Eliminar ${row.name}`}
+                disabled={isSelf}
+                onClick={() => setDeleteTarget(row)}
+              >
+                <Trash2 size={16} className={styles.deleteIcon} aria-hidden="true" />
+              </Button>
+            </span>
+          </span>
+        );
+      },
+    },
+  ];
+
+  return (
+    <>
+      <PageTitle
+        eyebrow="Administración"
+        title="Usuarios"
+        subtitle={describeTotal(total)}
+        actions={
+          <Button type="button" variant="primary" icon={Plus} onClick={openCreate}>
+            Nuevo usuario
+          </Button>
+        }
+      />
+
+      <div className={styles.toolbar}>
+        <Input
+          label="Buscar"
+          type="search"
+          icon={Search}
+          autoComplete="off"
+          placeholder="Buscar por nombre o correo…"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        <Select
+          label="Rol"
+          options={ROLE_FILTER_OPTIONS}
+          value={role ?? ""}
+          onChange={(value) => setRole(toRoleFilter(value))}
+        />
+      </div>
+
+      <DataTable<User>
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.id}
+        loading={loading}
+        error={error ?? undefined}
+        onRetry={refresh}
+        emptyIcon={UserRound}
+        emptyTitle="Sin usuarios"
+        emptyMessage="No hay cuentas que coincidan con el filtro. Usá «Nuevo usuario» para dar de alta la primera."
+        footer={
+          <div className={styles.paginationSlot}>
+            <Pagination page={page} totalPages={totalPages} total={total} limit={limit} onPageChange={setPage} />
+          </div>
+        }
+      />
+
+      <UserModal open={modalOpen} user={editing} onClose={() => setModalOpen(false)} onSaved={refresh} />
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        tone="danger"
+        title="Eliminar usuario"
+        message={`¿Seguro que querés eliminar a “${deleteTarget?.name ?? ""}”? Perderá el acceso a la sucursal y esta acción no se puede deshacer.`}
+        confirmLabel="Sí, eliminar"
+        loading={deleting}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          void confirmDelete();
+        }}
+      />
+    </>
+  );
+}

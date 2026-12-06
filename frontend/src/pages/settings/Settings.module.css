@@ -1,0 +1,7 @@
+/* Settings screen layout: stacked admin sections with Cajora spacing between them. */
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
