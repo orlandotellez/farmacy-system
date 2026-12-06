@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { optionalQueryBoolean } from "@/core/validation/query-boolean"
 
 export const CreateSupplierDtoSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -26,7 +27,7 @@ export const UpdateSupplierDtoSchema = z.object({
 
 export const SupplierQuerySchema = z.object({
   search: z.string().optional(),
-  is_active: z.coerce.boolean().optional(),
+  is_active: optionalQueryBoolean,
   page: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().int().positive().max(100).optional(),
 })
