@@ -128,7 +128,7 @@ describe("BusinessService", () => {
       ).rejects.toMatchObject({
         statusCode: 409,
         code: "STORE_NAME_TAKEN",
-        message: "Ya existe una sucursal con ese nombre en el negocio",
+        message: "A store with this name already exists",
       })
       expect(repository.createStore).not.toHaveBeenCalled()
       expect(repository.createMembership).not.toHaveBeenCalled()
@@ -175,6 +175,26 @@ describe("BusinessService", () => {
         service.update("user-1", "store-primary", "store-2", { name: "Sucursal Norte" }),
       ).rejects.toMatchObject({ code: "STORE_NAME_TAKEN" })
       expect(repository.updateStore).not.toHaveBeenCalled()
+    })
+
+    it("rejects an edit of an archived or unknown store as store management forbidden", async () => {
+      vi.mocked(repository.updateStore).mockResolvedValue(null)
+
+      await expect(
+        service.update("user-1", "store-primary", "store-archived", { name: "Sucursal Renombrada" }),
+      ).rejects.toMatchObject({
+        statusCode: 403,
+        code: "STORE_MANAGE_FORBIDDEN",
+        message: "Solo el administrador de la sucursal principal puede gestionar sucursales",
+      })
+    })
+
+    it("rejects an empty patch on an archived or unknown store as store management forbidden", async () => {
+      vi.mocked(repository.findStoreInBusiness).mockResolvedValue(null)
+
+      await expect(
+        service.update("user-1", "store-primary", "store-archived", {}),
+      ).rejects.toMatchObject({ statusCode: 403, code: "STORE_MANAGE_FORBIDDEN" })
     })
 
     it("returns the current store without writing when the patch is empty", async () => {

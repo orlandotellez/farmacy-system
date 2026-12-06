@@ -8,6 +8,7 @@ import { getUserIdFromBearerToken, getUserIdFromCookies } from "./auth.utils"
 import { authRepository } from "../../infrastructure/auth.repository"
 import { BusinessRepository } from "@/modules/businesses/infrastructure/businesses.drizzle.repository"
 import { resolveSessionScope } from "@/modules/businesses/application/common/businesses.session"
+import { StoreArchivedError } from "@/modules/businesses/domain/businesses.errors"
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -32,6 +33,11 @@ export const authGuard = async (
   }
 
   if (storeId) {
+    const claimedStore = await BusinessRepository.findStoreInfo(storeId, { includeArchived: true })
+    if (claimedStore?.deleted_at) {
+      throw new StoreArchivedError()
+    }
+
     const access = await BusinessRepository.findStoreAccess(userId, storeId)
     if (access) {
       request.userId = userId

@@ -1,7 +1,7 @@
 // Business service: store listing, creation, partial edit, archive, catalog clone between branches,
 // read-only branch sales history and the consolidated report of the business.
 
-import { BadRequestError, NotFoundError } from "@/core/errors/AppError"
+import { BadRequestError } from "@/core/errors/AppError"
 import type { ICategoryRepository } from "@/modules/categories/domain/categories.interface"
 import type { IMedicineRepository } from "@/modules/medicines/domain/medicines.interface"
 import type {
@@ -19,7 +19,11 @@ import type {
   StoreSalesParams,
 } from "../domain/businesses.types"
 import type { ICatalogCloneOutcome } from "../domain/businesses.entities"
-import { StorePrimaryArchiveForbiddenError, StoreNameTakenError } from "../domain/businesses.errors"
+import {
+  StoreManageForbiddenError,
+  StorePrimaryArchiveForbiddenError,
+  StoreNameTakenError,
+} from "../domain/businesses.errors"
 import {
   requireManagedStoreIncludingArchived,
   requireManagingBusiness,
@@ -215,7 +219,7 @@ export const createBusinessService = (deps: IBusinessServiceDeps) => ({
     const store = hasChanges
       ? await deps.repository.updateStore(business.id, storeId, { name, address, phone })
       : await deps.repository.findStoreInBusiness(business.id, storeId)
-    if (!store) throw new NotFoundError("Store not found")
+    if (!store) throw new StoreManageForbiddenError()
 
     return mapManagedStoreToResponse({ store, business })
   },
