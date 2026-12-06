@@ -6,8 +6,12 @@ import { generateTokens, verifyToken } from "../application/common/auth.token"
 import type { IAuthRepository } from "../domain/auth.interface"
 import type { IUserEntity, ISessionEntity, IVerificationEntity } from "../domain/auth.entities"
 import type { IEmailSender } from "@/modules/email/domain/email.types"
-import { makeMembership, makeStoreAccess, mockBusinessRepository } from "@/modules/businesses/__tests__/helpers"
+import { makeMembership, makeStore, makeStoreAccess, mockBusinessRepository } from "@/modules/businesses/__tests__/helpers"
 import type { IBusinessRepository } from "@/modules/businesses/domain/businesses.interface"
+import {
+  STORE_ARCHIVED_CODE,
+  STORE_ARCHIVED_MESSAGE,
+} from "@/modules/businesses/domain/businesses.errors"
 
 vi.mock("@/config/env", () => ({
   env: {
@@ -392,6 +396,63 @@ describe("AuthService", () => {
       expect(result.store.id).toBe("store-switched")
       expect(generateTokens).toHaveBeenCalledWith(
         expect.objectContaining({ storeId: "store-switched", role: "admin" })
+      )
+    })
+
+    it("rejects a refresh token that claims an archived store instead of falling back", async () => {
+      vi.mocked(generateTokens).mockClear()
+      vi.mocked(verifyToken).mockReturnValue({ userId: "user-1", storeId: "store-archived" })
+      vi.mocked(businesses.findStoreInfo).mockResolvedValue(
+        makeStore({
+          id: "store-archived",
+          name: "Sucursal Vieja",
+          is_primary: false,
+          deleted_at: new Date("2026-02-01T00:00:00Z"),
+        })
+      )
+
+      await expect(service.refresh("refresh-token")).rejects.toMatchObject({
+        statusCode: 403,
+        code: STORE_ARCHIVED_CODE,
+        message: STORE_ARCHIVED_MESSAGE,
+      })
+      expect(STORE_ARCHIVED_CODE).toBe("STORE_ARCHIVED")
+      expect(STORE_ARCHIVED_MESSAGE).toBe(
+        "Esta sucursal está archivada: no se puede vender, abrir caja ni editar. Su historial sigue disponible."
+      )
+      expect(businesses.findStoreInfo).toHaveBeenCalledWith("store-archived", {
+        includeArchived: true,
+      })
+      expect(generateTokens).not.toHaveBeenCalled()
+      expect(repo.session.delete).not.toHaveBeenCalled()
+      expect(repo.session.create).not.toHaveBeenCalled()
+    })
+
+    it("keeps returning tokens for a refresh token whose store is still live", async () => {
+      vi.mocked(verifyToken).mockReturnValue({ userId: "user-1", storeId: "store-live" })
+      vi.mocked(businesses.findStoreInfo).mockResolvedValue(
+        makeStore({ id: "store-live", name: "Sucursal Norte", is_primary: false })
+      )
+      vi.mocked(businesses.findStoreAccess).mockResolvedValue(
+        makeStoreAccess({ id: "store-live", name: "Sucursal Norte", is_primary: false, role: "admin" })
+      )
+
+      const result = await service.refresh("refresh-token")
+
+      expect(businesses.findStoreInfo).toHaveBeenCalledWith("store-live", {
+        includeArchived: true,
+      })
+      expect(result.message).toBe("Token refreshed successfully")
+      expect(result.store).toEqual({
+        id: "store-live",
+        name: "Sucursal Norte",
+        address: "Av. Principal 123",
+        phone: "5555-0101",
+      })
+      expect(result.accessToken).toBe("access-token")
+      expect(result.refreshToken).toBe("refresh-token")
+      expect(repo.session.create).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: "user-1", token: "refresh-token" })
       )
     })
   })

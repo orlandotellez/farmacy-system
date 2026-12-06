@@ -28,7 +28,10 @@ import type { IEmailSender } from "@/modules/email/domain/email.types";
 import type { IUserEntity } from "../domain/auth.entities";
 import type { IBusinessRepository } from "@/modules/businesses/domain/businesses.interface";
 import { resolveSessionScope } from "@/modules/businesses/application/common/businesses.session";
-import { StoreAccessDeniedError } from "@/modules/businesses/domain/businesses.errors";
+import {
+  StoreAccessDeniedError,
+  StoreArchivedError,
+} from "@/modules/businesses/domain/businesses.errors";
 
 const SESSION_EXPIRY = 7 * 24 * 60 * 60 * 1000;
 const VERIFICATION_CODE_EXPIRY = 15 * 60 * 1000;
@@ -258,6 +261,13 @@ export const createAuthService = (
       payload = verifyToken(refreshToken, env.JWT_REFRESH_SECRET) as { userId: string; storeId?: string }
     } catch {
       throw new UnauthorizedError("Invalid or expired refresh token")
+    }
+
+    if (payload.storeId) {
+      const claimedStore = await businesses.findStoreInfo(payload.storeId, {
+        includeArchived: true,
+      })
+      if (claimedStore?.deleted_at) throw new StoreArchivedError()
     }
 
     const session = await repository.session.findByToken(refreshToken)
