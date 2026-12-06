@@ -28,6 +28,10 @@ const Reports = lazy(() =>
   import("@/pages/reports/Reports").then((module) => ({ default: module.Reports })),
 );
 
+const Consolidated = lazy(() =>
+  import("@/pages/reports/Consolidated").then((module) => ({ default: module.Consolidated })),
+);
+
 const CATALOG_ROLES = ["admin", "farmaceutico", "bodeguero"] as const;
 const REPORT_ROLES = ["admin", "farmaceutico"] as const;
 const ADMIN_ROLES = ["admin"] as const;
@@ -93,6 +97,16 @@ export function App() {
                     <RequireRole allowed={REPORT_ROLES}>
                       <Suspense fallback={<RouteFallback />}>
                         <Reports />
+                      </Suspense>
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="/reports/consolidated"
+                  element={
+                    <RequireRole allowed={ADMIN_ROLES}>
+                      <Suspense fallback={<RouteFallback />}>
+                        <Consolidated />
                       </Suspense>
                     </RequireRole>
                   }

@@ -3,6 +3,7 @@
 import {
   BarChart3,
   Boxes,
+  Building2,
   ClipboardList,
   FileSpreadsheet,
   PackagePlus,
@@ -77,7 +78,10 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "analisis",
     label: "Análisis",
-    items: [{ to: "/reports", label: "Reportes", icon: BarChart3, roles: ["admin", "farmaceutico"] }],
+    items: [
+      { to: "/reports", label: "Reportes", icon: BarChart3, roles: ["admin", "farmaceutico"] },
+      { to: "/reports/consolidated", label: "Consolidado", icon: Building2, roles: ["admin"] },
+    ],
   },
   {
     id: "administracion",

@@ -4,8 +4,11 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
 
+import type { BusinessStore } from "@/lib/api";
 import { canAccess } from "@/lib/auth/roles";
 import { useAuthStore } from "@/lib/auth/store";
+
+import { ArchivedStoreHistory } from "@/components/reports/ArchivedStoreHistory";
 
 import { Logo } from "./Logo";
 import { MobileTabBar } from "./MobileTabBar";
@@ -21,6 +24,7 @@ export function AppShell() {
   const store = useAuthStore((state) => state.store);
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [archivedStore, setArchivedStore] = useState<BusinessStore | null>(null);
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -49,7 +53,7 @@ export function AppShell() {
           </span>
           <span className={styles.brandText}>
             <span className={styles.brandName}>Farmacia</span>
-            <StoreSelector />
+            <StoreSelector onSelectArchived={setArchivedStore} />
           </span>
         </div>
 
@@ -115,6 +119,16 @@ export function AppShell() {
       </div>
 
       <MobileTabBar />
+
+      {archivedStore !== null && (
+        <ArchivedStoreHistory
+          storeId={archivedStore.id}
+          storeName={archivedStore.name}
+          isArchived
+          isPrimary={archivedStore.is_primary}
+          onClose={() => setArchivedStore(null)}
+        />
+      )}
     </div>
   );
 }
