@@ -9,6 +9,7 @@ import { useAuthStore } from "@/lib/auth/store";
 
 import { Logo } from "./Logo";
 import { MobileTabBar } from "./MobileTabBar";
+import { StoreSelector } from "./StoreSelector";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
 import { NAV_GROUPS } from "./navigation";
@@ -48,7 +49,7 @@ export function AppShell() {
           </span>
           <span className={styles.brandText}>
             <span className={styles.brandName}>Farmacia</span>
-            <span className={styles.brandStore}>{store?.name ?? "Sucursal principal"}</span>
+            <StoreSelector />
           </span>
         </div>
 
@@ -109,7 +110,7 @@ export function AppShell() {
         </header>
 
         <main className={styles.content}>
-          <Outlet />
+          <Outlet key={store?.id ?? "sin-sucursal"} />
         </main>
       </div>
 

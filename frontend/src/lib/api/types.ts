@@ -912,3 +912,85 @@ export interface PrinterReceiptResult extends MessageResponse {
 }
 
 export type PrinterSendTcpResult = MessageResponse & PrinterTcpResult;
+
+export interface AccessibleStore {
+  id: string;
+  name: string;
+  is_primary: boolean;
+  role: Role;
+  business_id: string;
+  business_name: string;
+}
+
+export interface BusinessStore extends AccessibleStore {
+  is_archived?: boolean;
+  archived_at?: string | null;
+}
+
+export interface ManagedStore {
+  id: string;
+  name: string;
+  address: string | null;
+  phone: string | null;
+  is_primary: boolean;
+  business_id: string;
+  business_name: string;
+}
+
+export type SwitchStorePayload = {
+  store_id: string;
+};
+
+export type CreateStorePayload = {
+  name: string;
+  address?: string;
+  phone?: string;
+};
+
+export type UpdateStorePayload = {
+  name?: string;
+  address?: string | null;
+  phone?: string | null;
+};
+
+export type CloneCatalogPayload = {
+  from_store_id: string;
+};
+
+export type CloneCatalogResponse = {
+  created: number;
+  skipped: number;
+};
+
+export interface ConsolidatedStoreReport {
+  store_id: string;
+  store_name: string;
+  is_primary: boolean;
+  is_archived?: boolean;
+  total_sales: number;
+  total_revenue: number;
+  total_expenses: number;
+}
+
+export interface ConsolidatedTotals {
+  total_sales: number;
+  total_revenue: number;
+  total_expenses: number;
+}
+
+export interface ConsolidatedReport {
+  stores: ConsolidatedStoreReport[];
+  totals: ConsolidatedTotals;
+}
+
+export type ConsolidatedReportQuery = {
+  start_date?: string;
+  end_date?: string;
+};
+
+export type StoreSalesQuery = {
+  page?: number;
+  limit?: number;
+  start_date?: string;
+  end_date?: string;
+};

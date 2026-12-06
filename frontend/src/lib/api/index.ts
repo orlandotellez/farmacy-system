@@ -4,6 +4,7 @@
 export * from "./client";
 export * from "./types";
 export * from "./auth";
+export * from "./business";
 export * from "./medicines";
 export * from "./categories";
 export * from "./clients";

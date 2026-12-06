@@ -1,7 +1,15 @@
-/* Authentication store: session user and pharmacy, token wiring, silent refresh bootstrap and the localStorage snapshot. */
+/* Authentication store: session user and pharmacy, token wiring, silent refresh bootstrap, the
+   localStorage snapshot and the branch list with switching and archiving. */
 import { create } from "zustand";
-import { ApiError, authApi, setAccessToken, setUnauthorizedHandler } from "@/lib/api";
-import type { AuthUser } from "@/lib/api";
+import {
+  ApiError,
+  authApi,
+  businessApi,
+  getAccessToken,
+  setAccessToken,
+  setUnauthorizedHandler,
+} from "@/lib/api";
+import type { AccessibleStore, AuthUser, BusinessStore } from "@/lib/api";
 import type { StoreInfo } from "@/lib/api/types";
 import { ROLE_LABELS } from "@/lib/auth/roles";
 
@@ -10,14 +18,32 @@ export interface AuthStoreSnapshot {
   store: StoreInfo | null;
 }
 
+export type ArchiveSessionFailure = "no_primary" | "switch_failed";
+
+export class ArchiveSessionError extends Error {
+  readonly failure: ArchiveSessionFailure;
+
+  constructor(failure: ArchiveSessionFailure, cause?: unknown) {
+    super(failure, cause === undefined ? undefined : { cause });
+    this.name = "ArchiveSessionError";
+    this.failure = failure;
+  }
+}
+
 export interface AuthState {
   user: AuthUser | null;
   store: StoreInfo | null;
+  stores: AccessibleStore[];
+  archivedStores: BusinessStore[];
+  switchingStoreId: string | null;
   status: "loading" | "authenticated" | "anonymous";
   error: string | null;
   login(email: string, password: string): Promise<void>;
   logout(): Promise<void>;
   bootstrap(): Promise<void>;
+  loadStores(): Promise<void>;
+  switchStore(storeId: string): Promise<void>;
+  archiveStore(storeId: string): Promise<void>;
   clearError(): void;
 }
 
@@ -77,9 +103,35 @@ const initialSnapshot = readSnapshot();
 
 let bootstrapRequested = false;
 
-export const useAuthStore = create<AuthState>()((set) => ({
+type SetAuthState = (partial: Partial<AuthState>) => void;
+
+function adoptSession(set: SetAuthState, response: AuthStoreSnapshot & { accessToken: string }): void {
+  setAccessToken(response.accessToken);
+  writeSnapshot({ user: response.user, store: response.store });
+  set({
+    user: response.user,
+    store: response.store,
+    status: "authenticated",
+    error: null,
+  });
+}
+
+async function fetchStores(set: SetAuthState): Promise<AccessibleStore[]> {
+  const listed = await businessApi.stores(true);
+  const live = listed.filter((entry) => entry.is_archived !== true);
+  set({
+    stores: live,
+    archivedStores: listed.filter((entry) => entry.is_archived === true),
+  });
+  return live;
+}
+
+export const useAuthStore = create<AuthState>()((set, get) => ({
   user: initialSnapshot?.user ?? null,
   store: initialSnapshot?.store ?? null,
+  stores: [],
+  archivedStores: [],
+  switchingStoreId: null,
   status: "loading",
   error: null,
 
@@ -89,9 +141,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
     set({ error: null });
     try {
       const response = await authApi.login({ email, password });
-      setAccessToken(response.accessToken);
-      writeSnapshot({ user: response.user, store: response.store });
-      set({ user: response.user, store: response.store, status: "authenticated", error: null });
+      adoptSession(set, response);
     } catch (error) {
       set({ error: error instanceof ApiError ? error.message : LOGIN_FALLBACK_ERROR });
     }
@@ -101,7 +151,15 @@ export const useAuthStore = create<AuthState>()((set) => ({
     await authApi.logout().catch(() => undefined);
     setAccessToken(null);
     clearSnapshot();
-    set({ user: null, store: null, status: "anonymous", error: null });
+    set({
+      user: null,
+      store: null,
+      stores: [],
+      archivedStores: [],
+      switchingStoreId: null,
+      status: "anonymous",
+      error: null,
+    });
   },
 
   bootstrap: async () => {
@@ -109,13 +167,60 @@ export const useAuthStore = create<AuthState>()((set) => ({
     bootstrapRequested = true;
     try {
       const response = await authApi.refresh();
-      setAccessToken(response.accessToken);
-      writeSnapshot({ user: response.user, store: response.store });
-      set({ user: response.user, store: response.store, status: "authenticated", error: null });
+      adoptSession(set, response);
     } catch {
       setAccessToken(null);
       clearSnapshot();
-      set({ user: null, store: null, status: "anonymous", error: null });
+      set({
+        user: null,
+        store: null,
+        stores: [],
+        archivedStores: [],
+        switchingStoreId: null,
+        status: "anonymous",
+        error: null,
+      });
+    }
+  },
+
+  loadStores: async () => {
+    if (!getAccessToken()) {
+      set({ stores: [], archivedStores: [] });
+      return;
+    }
+    try {
+      await fetchStores(set);
+    } catch (error) {
+      console.warn("[Auth] No se pudieron cargar las sucursales:", error);
+    }
+  },
+
+  switchStore: async (storeId) => {
+    if (get().switchingStoreId !== null) return;
+    const activeStoreId = get().store?.id ?? null;
+    if (storeId.length === 0 || storeId === activeStoreId) return;
+    set({ switchingStoreId: storeId });
+    try {
+      const response = await businessApi.switchStore({ store_id: storeId });
+      adoptSession(set, response);
+      set({ switchingStoreId: null });
+    } catch (error) {
+      set({ switchingStoreId: null });
+      throw error;
+    }
+  },
+
+  archiveStore: async (storeId) => {
+    const wasActive = get().store?.id === storeId;
+    await businessApi.archiveStore(storeId);
+    const live = await fetchStores(set);
+    if (!wasActive) return;
+    const primary = live.find((entry) => entry.is_primary);
+    if (primary === undefined) throw new ArchiveSessionError("no_primary");
+    try {
+      await get().switchStore(primary.id);
+    } catch (error) {
+      throw new ArchiveSessionError("switch_failed", error);
     }
   },
 }));
@@ -123,5 +228,13 @@ export const useAuthStore = create<AuthState>()((set) => ({
 setUnauthorizedHandler(() => {
   setAccessToken(null);
   clearSnapshot();
-  useAuthStore.setState({ user: null, store: null, status: "anonymous", error: null });
+  useAuthStore.setState({
+    user: null,
+    store: null,
+    stores: [],
+    archivedStores: [],
+    switchingStoreId: null,
+    status: "anonymous",
+    error: null,
+  });
 });

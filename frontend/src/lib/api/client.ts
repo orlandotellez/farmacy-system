@@ -33,11 +33,13 @@ export const API_BASE_URL: string = resolveBaseUrl();
 
 export class ApiError extends Error {
   readonly status: number;
+  readonly code?: string;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 
   static isApiError(error: unknown): error is ApiError {
@@ -110,26 +112,30 @@ async function parseJsonBody<T>(response: Response): Promise<T> {
 async function toApiError(response: Response): Promise<ApiError> {
   const fallback = STATUS_MESSAGES[response.status] ?? "Ocurrió un error inesperado";
   let message = fallback;
+  let code: string | undefined;
 
   try {
     const text = await response.text();
     if (text.length > 0) {
       const payload: unknown = JSON.parse(text);
-      if (
-        typeof payload === "object" &&
-        payload !== null &&
-        "message" in payload &&
-        typeof payload.message === "string" &&
-        payload.message.length > 0
-      ) {
-        message = payload.message;
+      if (typeof payload === "object" && payload !== null) {
+        if (
+          "message" in payload &&
+          typeof payload.message === "string" &&
+          payload.message.length > 0
+        ) {
+          message = payload.message;
+        }
+        if ("code" in payload && typeof payload.code === "string" && payload.code.length > 0) {
+          code = payload.code;
+        }
       }
     }
   } catch {
     message = fallback;
   }
 
-  return new ApiError(message, response.status);
+  return new ApiError(message, response.status, code);
 }
 
 function sendRequest(path: string, options: RequestOptions): Promise<Response> {
