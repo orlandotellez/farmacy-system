@@ -519,3 +519,224 @@ export type PrescriptionQuery = PaginationQuery & {
   status?: PrescriptionStatus;
   client_id?: string;
 };
+
+export type PurchaseStatus = "borrador" | "pendiente" | "aprobada" | "recibida" | "anulada";
+
+export interface PurchaseItem {
+  id: string;
+  medicine_id: string;
+  medicine_name: string;
+  quantity: number;
+  unit_cost: number;
+  line_total: number;
+  received: number;
+}
+
+export interface Purchase {
+  id: string;
+  number: string;
+  status: PurchaseStatus;
+  supplier_id?: string | null;
+  supplier_name?: string | null;
+  expected_date?: string | null;
+  notes?: string | null;
+  total: number;
+  approved_by?: string | null;
+  approved_at?: string | null;
+  received_by?: string | null;
+  received_at?: string | null;
+  user_id: string;
+  user_name?: string | null;
+  created_at: string;
+  updated_at: string;
+  items: PurchaseItem[];
+}
+
+export interface PurchaseItemPayload {
+  medicine_id: string;
+  quantity: number;
+  unit_cost: number;
+}
+
+export interface PurchasePayload {
+  supplier_id?: string;
+  expected_date?: string;
+  notes?: string;
+  items: PurchaseItemPayload[];
+}
+
+export type PurchaseUpdatePayload = Partial<PurchasePayload>;
+
+export interface ReceiveBatchPayload {
+  batch_number: string;
+  medicine_id: string;
+  manufacture_date?: string;
+  expiry_date: string;
+  quantity: number;
+  unit_cost?: number;
+}
+
+export interface ReceivePurchasePayload {
+  batches: ReceiveBatchPayload[];
+}
+
+export type PurchaseQuery = PaginationQuery & {
+  status?: PurchaseStatus | "";
+  supplier_id?: string;
+};
+
+export interface BatchPayload {
+  batch_number: string;
+  medicine_id: string;
+  purchase_id?: string;
+  supplier_id?: string;
+  manufacture_date?: string;
+  expiry_date: string;
+  quantity: number;
+  unit_cost?: number;
+  notes?: string;
+}
+
+export interface BatchUpdatePayload {
+  batch_number?: string;
+  expiry_date?: string;
+  quantity?: number;
+  notes?: string;
+}
+
+export type BatchQuery = PaginationQuery & {
+  medicine_id?: string;
+  supplier_id?: string;
+  expiring_soon?: boolean;
+  expired?: boolean;
+  expiration_alert_days?: number;
+};
+
+export type InventoryMovementType =
+  | "entrada"
+  | "salida"
+  | "ajuste"
+  | "venta"
+  | "merma"
+  | "devolucion";
+
+export interface InventoryMovement {
+  id: string;
+  medicine_id: string;
+  medicine_name?: string | null;
+  movement_type: InventoryMovementType;
+  quantity: number;
+  note?: string | null;
+  user_id: string;
+  user_name?: string | null;
+  batch_id?: string | null;
+  created_at: string;
+}
+
+export interface InventoryMovementPayload {
+  medicine_id: string;
+  movement_type: InventoryMovementType;
+  quantity: number;
+  note?: string;
+  batch_id?: string;
+}
+
+export type InventoryQuery = PaginationQuery & {
+  medicine_id?: string;
+  movement_type?: InventoryMovementType;
+  from?: string;
+  to?: string;
+};
+
+export interface ProductStock {
+  medicine_id: string;
+  medicine_name: string;
+  stock: number;
+  low_stock_threshold: number;
+  is_low_stock: boolean;
+}
+
+export interface LowStockResponse {
+  data: ProductStock[];
+  count: number;
+}
+
+export type InvoiceType = "ticket" | "simplificada" | "fiscal";
+
+export type InvoiceStatus = "emitida" | "anulada";
+
+export interface Invoice {
+  id: string;
+  number: string;
+  invoice_type: InvoiceType;
+  sale_id: string;
+  client_id?: string | null;
+  client_name?: string | null;
+  client_document?: string | null;
+  client_address?: string | null;
+  client_phone?: string | null;
+  client_email?: string | null;
+  subtotal: number;
+  total: number;
+  status: InvoiceStatus;
+  cancelled_at?: string | null;
+  cancelled_by?: string | null;
+  issued_by?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InvoicePayload {
+  sale_id: string;
+  invoice_type: "simplificada" | "fiscal";
+  client_name?: string;
+  client_document?: string;
+  client_address?: string;
+  client_phone?: string;
+  client_email?: string;
+}
+
+export interface InvoiceCancelPayload {
+  reason: string;
+}
+
+export type InvoiceQuery = PaginationQuery & {
+  invoice_type?: InvoiceType;
+  from?: string;
+  to?: string;
+};
+
+export type FinancialReportQuery = {
+  from?: string;
+  to?: string;
+};
+
+export interface ProductFinancial {
+  medicine_id: string;
+  medicine_name: string;
+  quantity: number;
+  revenue: number;
+  profit: number;
+}
+
+export interface LaboratoryFinancial {
+  laboratory: string;
+  revenue: number;
+  profit: number;
+}
+
+export interface CashFlowItem {
+  period: string;
+  revenue: number;
+  purchases: number;
+}
+
+export interface FinancialReport {
+  total_revenue: number;
+  total_cost: number;
+  total_profit: number;
+  profit_margin: number;
+  by_product: ProductFinancial[];
+  by_laboratory: LaboratoryFinancial[];
+  cash_flow: CashFlowItem[];
+}

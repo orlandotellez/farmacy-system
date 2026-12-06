@@ -10,3 +10,7 @@ export * from "./clients";
 export * from "./sales";
 export * from "./prescriptions";
 export * from "./suppliers";
+export * from "./purchases";
+export * from "./inventory";
+export * from "./invoices";
+export * from "./reports";
