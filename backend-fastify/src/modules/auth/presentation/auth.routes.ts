@@ -14,6 +14,12 @@ export const authRoutes = async (fastify: FastifyInstance, _opts: FastifyPluginO
 
   fastify.post("/login", authController.login)
 
+  fastify.post(
+    "/switch-store",
+    { preHandler: [authGuard] },
+    authController.switchStore
+  )
+
   fastify.post("/refresh", authController.refresh)
 
   fastify.post("/logout", authController.logout)

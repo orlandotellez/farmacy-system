@@ -25,7 +25,7 @@ export const store = pgTable("store", {
   phone: text("phone"),
   ruc: text("ruc"),
   email: text("email"),
-  businessId: uuid("business_id").references(() => businesses.id, { onDelete: "restrict" }),
+  businessId: uuid("business_id").references(() => businesses.id, { onDelete: "restrict" }).notNull(),
   isPrimary: boolean("is_primary").notNull().default(false),
   createdAt: timestamp("created_at", {
     withTimezone: true,

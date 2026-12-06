@@ -83,8 +83,12 @@ export type CreateVerificationData = {
   expiresAt: Date
 }
 
-export type CreateStoreData = {
-  name: string
-  address?: string
-  phone?: string
+export type RegisterBusinessStoreData = {
+  store_name: string
+  store_address?: string
+  store_phone?: string
+  admin_name: string
+  admin_email: string
+  admin_password_hash: string
+  admin_email_verified: boolean
 }

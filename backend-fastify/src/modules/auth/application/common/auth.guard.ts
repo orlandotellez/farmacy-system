@@ -1,7 +1,13 @@
+// Authentication guards: resolve the session store and role from the user's memberships, and expose
+// the role and store checks the routes compose.
+
 import type { FastifyReply, FastifyRequest } from "fastify"
 import { UnauthorizedError, ForbiddenError } from "@/core/errors/AppError"
 import { Role } from "../../domain/auth.types"
 import { getUserIdFromBearerToken, getUserIdFromCookies } from "./auth.utils"
+import { authRepository } from "../../infrastructure/auth.repository"
+import { BusinessRepository } from "@/modules/businesses/infrastructure/businesses.drizzle.repository"
+import { resolveSessionScope } from "@/modules/businesses/application/common/businesses.session"
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -19,16 +25,37 @@ export const authGuard = async (
   const fromCookies = getUserIdFromCookies(request)
   const fromBearer = getUserIdFromBearerToken(request)
 
-  const { userId, role, storeId, storeName } = fromCookies.userId ? fromCookies : fromBearer
+  const { userId, storeId } = fromCookies.userId ? fromCookies : fromBearer
 
   if (!userId) {
     throw new UnauthorizedError("Authentication required")
   }
 
-  request.userId = userId
-  request.userRole = role ?? undefined
-  request.storeId = storeId ?? undefined
-  request.storeName = storeName ?? undefined
+  if (storeId) {
+    const access = await BusinessRepository.findStoreAccess(userId, storeId)
+    if (access) {
+      request.userId = userId
+      request.userRole = access.role
+      request.storeId = access.id
+      request.storeName = access.name
+      return
+    }
+  }
+
+  const user = await authRepository.user.findById(userId)
+  if (!user) {
+    throw new UnauthorizedError("Authentication required")
+  }
+
+  const scope = await resolveSessionScope(BusinessRepository, user)
+  if (!scope) {
+    throw new ForbiddenError("Store context required")
+  }
+
+  request.userId = user.id
+  request.userRole = scope.role
+  request.storeId = scope.store.id
+  request.storeName = scope.store.name
 }
 
 export const adminGuard = async (

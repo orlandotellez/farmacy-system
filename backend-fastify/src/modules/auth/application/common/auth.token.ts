@@ -35,7 +35,7 @@ export const generateTokens = ({ userId, email, role, storeId, storeName }: Toke
   )
 
   const refreshToken = jwt.sign(
-    { userId },
+    { userId, storeId },
     env.JWT_REFRESH_SECRET,
     refreshTokenOptions
   )

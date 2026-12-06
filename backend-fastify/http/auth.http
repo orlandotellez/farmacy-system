@@ -87,3 +87,11 @@ GET {{apiUrl}}/auth/sessions
 
 ### 
 DELETE {{apiUrl}}/auth/sessions/{{sessionId}}
+
+### 
+POST {{apiUrl}}/auth/switch-store
+Content-Type: application/json
+
+{
+  "store_id": "{{storeId}}"
+}

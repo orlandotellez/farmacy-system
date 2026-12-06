@@ -1,4 +1,5 @@
 import { authRoutes } from "@/modules/auth/presentation/auth.routes"
+import { businessesRoutes } from "@/modules/businesses/presentation/businesses.routes"
 import { usersRoutes } from "@/modules/users/presentation/users.routes"
 import { categoriesRoutes } from "@/modules/categories/presentation/categories.routes"
 import { suppliersRoutes } from "@/modules/suppliers/presentation/suppliers.routes"
@@ -17,6 +18,7 @@ import { FastifyInstance, FastifyPluginOptions } from "fastify"
 
 export const routes = async (fastify: FastifyInstance, _opts: FastifyPluginOptions) => {
   fastify.register(authRoutes, { prefix: "/auth" })
+  fastify.register(businessesRoutes, { prefix: "/business" })
   fastify.register(usersRoutes, { prefix: "/users" })
   fastify.register(categoriesRoutes, { prefix: "/categories" })
   fastify.register(suppliersRoutes, { prefix: "/suppliers" })
