@@ -84,23 +84,31 @@
 }
 
 .footer {
-  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
   font-size: var(--text-sm);
   color: var(--muted-foreground);
 }
 
 .footerLink {
-  margin-left: 0.35rem;
-  font-weight: 600;
-  font-size: var(--text-sm);
-  color: var(--primary-hover);
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--primary-cta);
+  background: none;
 }
 
 .footerLink:hover {
   color: var(--primary-cta-hover);
-  text-decoration: underline;
 }
 
 .hint {

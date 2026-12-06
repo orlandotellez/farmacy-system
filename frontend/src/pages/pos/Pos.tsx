@@ -58,14 +58,13 @@ export function Pos() {
 
   return (
     <div className={styles.page}>
-      <PageTitle
-        eyebrow="Operación"
-        title="Punto de venta"
-        subtitle={`Cobro y dispensación del ${describeShift()}.`}
-      />
-
-      <div className={styles.layout}>
         <div className={styles.work}>
+          <PageTitle
+            eyebrow="Operación"
+            title="Punto de venta"
+            subtitle={`Cobro y dispensación del ${describeShift()}.`}
+          />
+
           {lastSale ? (
             <section className={styles.result} role="status" aria-live="polite">
               <span className={styles.resultIcon} aria-hidden="true">
@@ -148,8 +147,7 @@ export function Pos() {
             onDismissResult={dismissResult}
             lastSale={lastSale}
           />
-        </aside>
-      </div>
+      </aside>
 
       <ConfirmDialog
         open={clearOpen}

@@ -11,9 +11,9 @@
   flex-direction: column;
   width: var(--shell-sidebar-width);
   height: 100dvh;
-  background: var(--sidebar);
+  background: var(--shell-frame);
   color: var(--sidebar-foreground);
-  border-right: 1px solid var(--sidebar-border);
+  border-right: none;
   z-index: var(--z-overlay);
 }
 
@@ -209,6 +209,10 @@
 
   .sidebar[data-open] {
     transform: translateX(0);
+  }
+
+  .sidebar {
+    background: var(--sidebar);
   }
 
   .main {
