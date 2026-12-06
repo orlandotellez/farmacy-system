@@ -31,7 +31,8 @@ export const errorHandler = (
 
   if (error instanceof AppError) {
     return reply.status(error.statusCode).send({
-      message: error.message
+      message: error.message,
+      ...(error.code ? { code: error.code } : {}),
     })
   }
 
