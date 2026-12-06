@@ -1,0 +1,116 @@
+/* Application shell: fixed 224px sidebar plus a rounded content frame, with a mobile drawer. */
+
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Menu } from "lucide-react";
+
+import { canAccess } from "@/lib/auth/roles";
+import { useAuthStore } from "@/lib/auth/store";
+
+import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
+import { UserMenu } from "./UserMenu";
+import { NAV_GROUPS } from "./navigation";
+
+import styles from "./AppShell.module.css";
+
+export function AppShell() {
+  const user = useAuthStore((state) => state.user);
+  const store = useAuthStore((state) => state.store);
+  const location = useLocation();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDrawerOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
+
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => canAccess(user?.role, item.roles)),
+  })).filter((group) => group.items.length > 0);
+
+  return (
+    <div className={styles.shell}>
+      <aside className={styles.sidebar} data-open={drawerOpen || undefined}>
+        <div className={styles.brand}>
+          <span className={styles.brandMark}>
+            <Logo size={30} />
+          </span>
+          <span className={styles.brandText}>
+            <span className={styles.brandName}>Farmacia</span>
+            <span className={styles.brandStore}>{store?.name ?? "Sucursal principal"}</span>
+          </span>
+        </div>
+
+        <nav className={styles.nav} aria-label="Navegación principal">
+          {groups.map((group) => (
+            <div key={group.id} className={styles.group}>
+              <p className={styles.groupLabel}>{group.label}</p>
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    isActive ? `${styles.navItem} ${styles.navItemActive}` : styles.navItem
+                  }
+                >
+                  <item.icon size={16} className={styles.navIcon} />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        <div className={styles.footer}>
+          <UserMenu />
+          <div className={styles.footerAside}>
+            <ThemeToggle />
+          </div>
+        </div>
+      </aside>
+
+      {drawerOpen && (
+        <button
+          type="button"
+          className={styles.scrim}
+          aria-label="Cerrar menú"
+          onClick={() => setDrawerOpen(false)}
+        />
+      )}
+
+      <div className={styles.main}>
+        <header className={styles.topbar}>
+          <button
+            type="button"
+            className={styles.topbarButton}
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Abrir menú"
+            aria-expanded={drawerOpen}
+          >
+            <Menu size={18} />
+          </button>
+          <span className={styles.topbarBrand}>
+            <Logo size={22} />
+            <span className={styles.topbarTitle}>Farmacia</span>
+          </span>
+          <ThemeToggle />
+        </header>
+
+        <main className={styles.content}>
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

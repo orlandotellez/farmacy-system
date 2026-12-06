@@ -1,0 +1,143 @@
+/* Shared form styling for the sign-in and store registration panels. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.heading {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+}
+
+.subtitle {
+  margin-top: 0.5rem;
+  margin-bottom: 1.75rem;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+.submit {
+  margin-top: 0.5rem;
+  width: 100%;
+  padding: 0.9rem 1.25rem;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--primary-foreground);
+  background: var(--brand-cta);
+  transition:
+    filter var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.submit:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.submit:disabled {
+  opacity: 0.65;
+}
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.alertError {
+  background: rgb(220 38 38 / 0.08);
+  border-color: rgb(220 38 38 / 0.3);
+  color: var(--destructive);
+}
+
+.alertSuccess {
+  background: rgb(5 150 105 / 0.08);
+  border-color: rgb(5 150 105 / 0.3);
+  color: var(--success);
+}
+
+.alert svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.footer {
+  margin-top: 1.5rem;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+
+.footerLink {
+  margin-left: 0.35rem;
+  font-weight: 600;
+  font-size: var(--text-sm);
+  color: var(--primary-hover);
+  background: none;
+  padding: 0;
+}
+
+.footerLink:hover {
+  color: var(--primary-cta-hover);
+  text-decoration: underline;
+}
+
+.hint {
+  margin-top: 0.9rem;
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+
+.hintIcon {
+  display: inline;
+  vertical-align: -1px;
+  margin-right: 4px;
+}
+
+.eyeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-lg);
+  color: var(--muted-foreground);
+  transition: background var(--transition-fast);
+}
+
+.eyeButton:hover {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .heading {
+    font-size: 1.5rem;
+  }
+}
