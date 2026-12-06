@@ -7,6 +7,7 @@ import {
   index
 } from "drizzle-orm/pg-core";
 import { store } from "./auth";
+import { businesses } from "./business";
 
 export const client = pgTable("client", {
   id: uuid("id").primaryKey(),
@@ -25,6 +26,7 @@ export const client = pgTable("client", {
   observations: text("observations"),
   isFrequent: boolean("is_frequent").notNull().default(false),
   storeId: uuid("store_id").references(() => store.id).notNull(),
+  businessId: uuid("business_id").references(() => businesses.id, { onDelete: "restrict" }),
   createdAt: timestamp("created_at", {
     withTimezone: true
   }).notNull().defaultNow(),
@@ -42,6 +44,9 @@ export const client = pgTable("client", {
     index("idx_client_store_id").on(table.storeId),
     index("idx_client_store_deleted_at").on(table.storeId, table.deletedAt),
     index("idx_client_store_full_name").on(table.storeId, table.fullName),
-    index("idx_client_store_is_frequent").on(table.storeId, table.isFrequent)
+    index("idx_client_store_is_frequent").on(table.storeId, table.isFrequent),
+    index("idx_client_business_id").on(table.businessId),
+    index("idx_client_business_deleted_at").on(table.businessId, table.deletedAt),
+    index("idx_client_business_full_name").on(table.businessId, table.fullName)
   ]
 );

@@ -8,6 +8,15 @@ import { NotFoundError } from "@/core/errors/AppError";
 
 const medicineCount = sql<number>`(SELECT count(*)::int FROM ${medicine} WHERE ${medicine.supplierId} = ${supplier.id} AND ${medicine.deletedAt} IS NULL)`;
 
+function businessOfStore(storeId: string | null) {
+  return sql`(select business_id from store where id = ${storeId})`;
+}
+
+function businessScope(storeId: string) {
+  const business = businessOfStore(storeId);
+  return sql`((${business} is null and ${supplier.storeId} = ${storeId}) or (${business} is not null and (${supplier.businessId} = ${business} or (${supplier.businessId} is null and ${supplier.storeId} in (select id from store where business_id = ${business})))))`;
+}
+
 type SupplierRow = Pick<typeof supplier.$inferSelect, "id" | "name" | "company" | "ruc" | "contactName" | "email" | "phone" | "address" | "notes" | "isActive" | "createdAt" | "updatedAt" | "deletedAt"> & { medicine_count?: number };
 
 function mapRowToEntity(row: SupplierRow): ISupplierEntity {
@@ -32,7 +41,7 @@ function mapRowToEntity(row: SupplierRow): ISupplierEntity {
 export const SupplierRepository: ISupplierRepository = {
   async findAll(params) {
     const conditions = [isNull(supplier.deletedAt)];
-    if (params?.storeId) conditions.push(eq(supplier.storeId, params.storeId));
+    if (params?.storeId) conditions.push(businessScope(params.storeId));
     if (params?.is_active !== undefined) conditions.push(eq(supplier.isActive, params.is_active));
     if (params?.search) {
       conditions.push(
@@ -87,7 +96,7 @@ export const SupplierRepository: ISupplierRepository = {
 
   async findById(id: string, storeId?: string): Promise<ISupplierEntity | null> {
     const conditions = [eq(supplier.id, id), isNull(supplier.deletedAt)];
-    if (storeId) conditions.push(eq(supplier.storeId, storeId));
+    if (storeId) conditions.push(businessScope(storeId));
 
     const [result] = await db
       .select({
@@ -117,7 +126,7 @@ export const SupplierRepository: ISupplierRepository = {
 
   async findByRuc(ruc: string, storeId?: string): Promise<ISupplierEntity | null> {
     const conditions = [eq(supplier.ruc, ruc), isNull(supplier.deletedAt)];
-    if (storeId) conditions.push(eq(supplier.storeId, storeId));
+    if (storeId) conditions.push(businessScope(storeId));
 
     const [result] = await db
       .select()
@@ -145,6 +154,7 @@ export const SupplierRepository: ISupplierRepository = {
         notes: data.notes ?? null,
         isActive: data.is_active ?? true,
         storeId: storeId!,
+        businessId: businessOfStore(storeId ?? null),
       })
       .returning();
 
@@ -153,11 +163,12 @@ export const SupplierRepository: ISupplierRepository = {
 
   async update(id: string, data: UpdateSupplierData, storeId?: string): Promise<ISupplierEntity> {
     const conditions = [eq(supplier.id, id), isNull(supplier.deletedAt)];
-    if (storeId) conditions.push(eq(supplier.storeId, storeId));
+    if (storeId) conditions.push(businessScope(storeId));
 
     const [result] = await db
       .update(supplier)
       .set({
+        ...(storeId ? { businessId: sql`coalesce(business_id, ${businessOfStore(storeId)})` } : {}),
         ...(data.name !== undefined && { name: data.name }),
         ...(data.company !== undefined && { company: data.company }),
         ...(data.ruc !== undefined && { ruc: data.ruc }),
@@ -178,7 +189,7 @@ export const SupplierRepository: ISupplierRepository = {
 
   async softDelete(id: string, storeId?: string): Promise<void> {
     const conditions = [eq(supplier.id, id), isNull(supplier.deletedAt)];
-    if (storeId) conditions.push(eq(supplier.storeId, storeId));
+    if (storeId) conditions.push(businessScope(storeId));
 
     await db
       .update(supplier)
