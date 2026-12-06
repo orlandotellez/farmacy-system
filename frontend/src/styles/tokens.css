@@ -49,6 +49,15 @@
   --brand-cta: linear-gradient(135deg, #0ba5e9 0%, #0369a1 100%);
   --brand-panel: linear-gradient(158deg, #0e7490 0%, #0b4f6c 58%, #07303f 100%);
   --brand-glow: rgba(56, 189, 248, 0.16);
+  --brand-foreground: #ffffff;
+  --brand-foreground-muted: rgba(255, 255, 255, 0.75);
+  --brand-foreground-subtle: rgba(255, 255, 255, 0.62);
+  --brand-foreground-faint: rgba(255, 255, 255, 0.14);
+  --brand-ring: rgba(125, 211, 252, 0.28);
+  --brand-ring-soft: rgba(125, 211, 252, 0.18);
+  --brand-accent: #7dd3fc;
+  --brand-logo-cross: #0e7490;
+  --brand-shadow: 0 2.5rem 5rem -3rem rgb(7 48 63 / 0.45);
 
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
@@ -139,6 +148,15 @@
   --brand-cta: linear-gradient(135deg, #0284c7 0%, #075985 100%);
   --brand-panel: linear-gradient(158deg, #0b4f6c 0%, #07304a 58%, #041c2b 100%);
   --brand-glow: rgba(56, 189, 248, 0.12);
+  --brand-foreground: #ffffff;
+  --brand-foreground-muted: rgba(255, 255, 255, 0.78);
+  --brand-foreground-subtle: rgba(255, 255, 255, 0.64);
+  --brand-foreground-faint: rgba(255, 255, 255, 0.14);
+  --brand-ring: rgba(125, 211, 252, 0.3);
+  --brand-ring-soft: rgba(125, 211, 252, 0.2);
+  --brand-accent: #7dd3fc;
+  --brand-logo-cross: #0b4f6c;
+  --brand-shadow: 0 2.5rem 5rem -3rem rgb(0 0 0 / 0.6);
 
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
   --shadow-md: 0 12px 24px -18px rgb(0 0 0 / 0.7);

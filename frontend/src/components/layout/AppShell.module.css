@@ -130,7 +130,7 @@
 .scrim {
   position: fixed;
   inset: 0;
-  background: rgb(8 15 22 / 0.45);
+  background: color-mix(in srgb, var(--foreground) 45%, transparent);
   backdrop-filter: blur(2px);
   border: none;
   z-index: calc(var(--z-overlay) - 1);
