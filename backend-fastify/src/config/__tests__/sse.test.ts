@@ -48,6 +48,11 @@ interface FakeClient {
 }
 
 const clients = (): FakeClient[] => redisMock.created as FakeClient[]
+const subscriberClient = (): FakeClient => {
+  const subscriber = clients().find((client) => client.subscribe.mock.calls.length > 0)
+  if (!subscriber) throw new Error("redis subscriber was never created")
+  return subscriber
+}
 
 const createResponse = (options?: { destroyed?: boolean }) => {
   const writes: string[] = []
@@ -137,11 +142,41 @@ describe("sse hub", () => {
     sseEmit("store-a", "medicine.updated", { id: "med-1" })
 
     expect(publisher.publish).toHaveBeenCalledTimes(1)
-    expect(publisher.publish).toHaveBeenCalledWith(
-      REDIS_CHANNEL,
-      JSON.stringify({ storeId: "store-a", event: "medicine.updated", data: { id: "med-1" } }),
-    )
+    const [channel, raw] = publisher.publish.mock.calls[0]
+    expect(channel).toBe(REDIS_CHANNEL)
+    const envelope = JSON.parse(raw)
+    expect(envelope).toMatchObject({ storeId: "store-a", event: "medicine.updated", data: { id: "med-1" } })
+    expect(typeof envelope.origin).toBe("string")
     expect(writes).toEqual([`event: medicine.updated\ndata: {"id":"med-1"}\n\n`])
+  })
+
+  it("does not deliver the event twice when Redis echoes it back to the same instance", () => {
+    const { res, writes } = createResponse()
+    subscribeClient("store-a", res)
+
+    const publisher = clients()[0]
+    sseEmit("store-a", "medicine.updated", { id: "med-1" })
+
+    const [, raw] = publisher.publish.mock.calls[0]
+    const envelope = JSON.parse(raw)
+    const subscriber = subscriberClient()
+    subscriber.fire("message", REDIS_CHANNEL, JSON.stringify(envelope))
+
+    expect(writes).toEqual([`event: medicine.updated\ndata: {"id":"med-1"}\n\n`])
+  })
+
+  it("delivers an event published by another instance", () => {
+    const { res, writes } = createResponse()
+    subscribeClient("store-a", res)
+
+    const subscriber = subscriberClient()
+    subscriber.fire(
+      "message",
+      REDIS_CHANNEL,
+      JSON.stringify({ storeId: "store-a", event: "sale.created", data: { id: "s-1" }, origin: "otra-instancia" }),
+    )
+
+    expect(writes).toEqual([`event: sale.created\ndata: {"id":"s-1"}\n\n`])
   })
 
   it("re-broadcasts a Redis message locally without publishing again", () => {

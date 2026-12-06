@@ -1,4 +1,5 @@
 // SSE hub: per-store client registry, Redis pub/sub fan-out across instances, heartbeats and ordered shutdown.
+import { randomUUID } from "node:crypto"
 import type { ServerResponse } from "node:http"
 import type { FastifyReply, FastifyRequest } from "fastify"
 import type Redis from "ioredis"
@@ -12,7 +13,10 @@ interface SseEnvelope {
   storeId: string
   event: string
   data: unknown
+  origin?: string
 }
+
+const INSTANCE_ID = randomUUID()
 
 const clients = new Map<string, Set<ServerResponse>>()
 
@@ -21,7 +25,7 @@ let redisSubscriber: Redis | null = null
 const publishToRedis = (storeId: string, event: string, data: unknown): void => {
   const client = getRedisClient()
   if (!client || client.status !== "ready") return
-  const envelope: SseEnvelope = { storeId, event, data }
+  const envelope: SseEnvelope = { storeId, event, data, origin: INSTANCE_ID }
   client
     .publish(REDIS_CHANNEL, JSON.stringify(envelope))
     .catch(() => { })
@@ -78,7 +82,8 @@ export const ensureRedisSubscriber = (): void => {
     subscriber.subscribe(REDIS_CHANNEL).catch(() => { })
     subscriber.on("message", (_channel: string, message: string) => {
       try {
-        const { storeId, event, data } = JSON.parse(message) as SseEnvelope
+        const { storeId, event, data, origin } = JSON.parse(message) as SseEnvelope
+        if (origin === INSTANCE_ID) return
         broadcastLocal(storeId, event, data)
       } catch {
         return

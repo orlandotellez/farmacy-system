@@ -2,6 +2,7 @@ import { FastifyReply, FastifyRequest } from "fastify";
 import { createPrintersService } from "../application/printers.service";
 import { PrinterRepository } from "../infrastructure/printers.drizzle.repository";
 import { CreatePrinterDtoSchema, PrinterIdParamSchema, PrintReceiptDtoSchema, SetDefaultPrinterDtoSchema, SendTcpDtoSchema, TestPrintDtoSchema, UpdatePrinterDtoSchema } from "./printers.dto";
+import { sseEmit } from "@/config/sse";
 
 const printersService = createPrintersService(PrinterRepository)
 
@@ -20,6 +21,7 @@ export const printersController = {
   create: async (request: FastifyRequest, reply: FastifyReply) => {
     const data = CreatePrinterDtoSchema.parse(request.body)
     const result = await printersService.create(data, request.storeId as string)
+    if (request.storeId) sseEmit(request.storeId, "printer.created", { id: result.id })
     return reply.status(201).send(result)
   },
 
@@ -27,12 +29,14 @@ export const printersController = {
     const { id } = PrinterIdParamSchema.parse(request.params)
     const data = UpdatePrinterDtoSchema.parse(request.body)
     const result = await printersService.update(id, request.storeId as string, data)
+    if (request.storeId) sseEmit(request.storeId, "printer.updated", { id })
     return reply.status(200).send(result)
   },
 
   delete: async (request: FastifyRequest, reply: FastifyReply) => {
     const { id } = PrinterIdParamSchema.parse(request.params)
     await printersService.delete(id, request.storeId as string)
+    if (request.storeId) sseEmit(request.storeId, "printer.deleted", { id })
     return reply.status(200).send({ message: "Printer deleted successfully" })
   },
 
@@ -40,6 +44,7 @@ export const printersController = {
     const { id } = PrinterIdParamSchema.parse(request.params)
     const { role } = SetDefaultPrinterDtoSchema.parse(request.body)
     const result = await printersService.setAsDefault(id, request.storeId as string, role)
+    if (request.storeId) sseEmit(request.storeId, "printer.updated", { id })
     return reply.status(200).send(result)
   },
 

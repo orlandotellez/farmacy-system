@@ -12,6 +12,7 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 - **S6.** Los diálogos siguen el patrón de Cajora: radio `1rem`, `padding: 24px`, `width: 90%`, `max-width: 380px`, título de 16px, cuerpo de 14px y botones `8px 16px` a radio `1rem` en 13px.
 - **S7.** La filosofía de superficie de Cajora se conserva: bordes de 1px en lugar de sombras, con el marco del shell como única excepción.
 - **S8.** Se mantienen las pilas declaradas por las specs de farmacia: React 19, React Router 7, CSS Modules sin Tailwind, `lucide-react` para íconos y `recharts` para gráficos.
+- **S12.** El backend del sistema de farmacia implementa SSE y tiempo real guiado por el backend de Cajora: "quiero que al igual que cajora implementes en el backend todo el sse y tiempo real, guiate de backend fastify de cajora, implementalo aqui el sse". El transporte, la autenticación del stream, el catálogo de eventos y el fan-out deben seguir el patrón que Cajora ya tiene en producción, adaptados al dominio de farmacia.
 - **S11.** El POS se ve como el de Cajora pero minimalista: "que el diseño del pos se parezca al de cajora, este es el actual … pero lo quiero minimalista como el de cajora". Un solo marco, un solo divisor vertical, sin título de página, sin tarjetas apiladas, sin bordes duplicados: el estado vacío es un ícono y una línea, y el total en tipografía grande es el ancla del panel derecho. El marco nunca crece con el contenido, para que las esquinas inferiores se vean siempre.
 - **S10.** Cada registro de una tabla es clickeable y abre un panel que se desliza de derecha a izquierda, como en Cajora: "que cada registro de una tabla sea clickeable y me abra el modal deslizable de derecha a izquierda". El panel lleva el detalle del registro y acciones en el pie. El login se parece al de Cajora: "que la pantalla de login se parezca a la de cajora", con su shell de borde de 1px sin radio y `min-height: calc(100svh - 6rem)`. El marco de contenido mantiene el radio y el sidebar no lleva borde a la par: "el contenido esta como con un border radius y el disebar no tiene a la par un borde".
 - **S9.** La entrega se hace en tres partes acordadas: (1) fundación, shell, login, cliente API, auth y guardas, POS y medicamentos; (2) categorías, clientes, recetas, proveedores, compras, inventario, ventas y facturas; (3) reportes, usuarios, ajustes, auditoría, impresoras y NotFound.
@@ -45,6 +46,12 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 - [x] T19 — Cierre del router y carga diferida de reportes (S3, S9). Route: inline. Commit: 3bac373.
 - [x] T20 — Paneles deslizables por click de fila en las once tablas (S10). Route: worker. Commit: e73d6aa.
 - [x] T21 — Login a pantalla completa y marco sin borde de sidebar (S10). Route: inline. Commit: d29f6ab.
+
+### SSE y tiempo real
+
+- [x] T23 — Hub SSE: registro por sucursal, pub/sub de Redis, heartbeat y apagado ordenado (S12). Route: worker. Commit: 7b9bf29.
+- [x] T24 — Emisión de eventos en los doce controladores con mutación, 35 eventos (S12). Route: worker. Commit: pendiente.
+- [ ] T25 — Consumo realtime en el frontend: invalidación de listas al recibir eventos (S12). Route: pendiente. Commit: pendiente.
 
 ## Log
 
@@ -118,3 +125,15 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 **L31.** Pantalla en blanco en el dev server: los módulos servían 200 y el build de producción renderizaba bien, así que el defecto estaba en la sesión de Vite, que quedó inconsistente tras borrar los cuatro modales de detalle mientras el navegador los tenía en el grafo de módulos. Se reinició con `node_modules/.vite` limpio y volvió a renderizar. Verificado con captura real del navegador, no por inspección.
 
 **L32.** El marco del shell crecía con el contenido porque usaba `min-height` en lugar de `height`, así que las esquinas inferiores redondeadas quedaban por debajo del viewport. Ahora tiene `height: calc(100dvh - 24px)` con scroll interno en `.content`, y el POS compensa el sangrado con `height: calc(100% + var(--shell-pad-y) * 2)` para no generar un desborde de 36px.
+
+**L33.** Arranca la séptima tanda: SSE y tiempo real en el backend, guiado por `cajora-pos/backend-fastify`. Es una feature de infraestructura con decisiones acopladas entre sí (transporte, autenticación del stream, fan-out multi-proceso, ciclo de vida de la conexión y reconexión del cliente), así que primero se levanta un blueprint con evidencia del código real de Cajora y de los puntos de inserción de este backend, y recién después se escribe código.
+
+**L34.** Blueprint de Cajora confirmado con evidencia. Su transporte es `reply.hijack()` con escritura manual sobre `reply.raw`, no un plugin: cabeceras `text/event-stream`, `no-cache`, `keep-alive` y `X-Accel-Buffering: no`, primer frame `: connected` y corazón de `: ping` cada 25 s. El fan-out usa Redis pub/sub en un canal plano `pos:sse:v1` con el `storeId` dentro del mensaje y un `Map<storeId, Set<res>>` en proceso. El cliente no usa `EventSource` sino `fetch` con `Authorization: Bearer`, así que no hay tokens en la URL. Ajusto el patrón a este backend en vez de inventar otro.
+
+**L35.** El hub quedó verificado en dos niveles. El worker probó el contrato de transporte con un socket real: 200, cabeceras completas, `: connected` como primeros bytes, y aislamiento de sucursal con frame byte-exacto. Pero los tests mockean ioredis, así que el fan-out cross-proceso quedaba sin probar; el worker incluso asumió que no había Redis local. Sí lo hay, el contenedor en `:6381`. Lo verifiqué con el broker real: se conectó, publicó por `farmacy:sse:v1` para dos sucursales y recibió exactamente un frame para la suscripta y ninguno para la otra, con el mismo formato byte-exacto y desconexión limpia.
+
+**L36.** Desvíos deliberados respecto de Cajora, todos registrados: el suscriptor se crea en la primera suscripción en lugar de al importar el módulo, para no abrir conexiones durante los tests; `closeSseRedis` cierra el suscriptor y delega el publisher a `closeRedis` para que haya un solo dueño; y se agregó `getSseSubscriberCount` porque el registro no es observable por escrituras.
+
+**L37.** Defecto encontrado en la verificación end-to-end, y heredado del diseño de Cajora: el evento llegaba **dos veces**. `sseEmit` publica en Redis y además difunde localmente, y el suscriptor del mismo proceso recibe el eco de su propia publicación y vuelve a difundir. En Cajora no se nota porque su cliente invalida listas, que es idempotente. Se corrigió sellando el sobre con un `origin` por instancia y descartando en el suscriptor los mensajes propios. Verificado después sobre socket real: la mutación produce exactamente un evento.
+
+**L38.** Estado del SSE: 35 eventos emitidos desde los doce controladores con mutación, 262 tests verdes (30 archivos), `tsc` sin diagnósticos. Verificado end-to-end con un cliente HTTP real contra Postgres y Redis reales: login, stream abierto, mutación por `POST /api/v1/categories` y recepción de `event: category.created` con el id, una sola vez.
