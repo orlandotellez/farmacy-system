@@ -19,13 +19,17 @@ Portar la feature de sucursales de `cajora-pos/` a `backend-fastify/` + `fronten
 
 ## Tasks
 
-- [ ] T1 — Esquema y migración: `businesses`, `store.business_id/is_primary/deleted_at`, `user_stores`, índices y backfill (S2, S3). Route: worker. Commit: pendiente.
-- [ ] T2 — Backend negocio: módulo `businesses` (listado, alta, edición, archivado, clonado de catálogo, ventas por sucursal, consolidado), `POST /auth/switch-store` y resolución de sesión por membresía (S4, S5, S6, S7, S8, S10). Route: worker. Commit: pendiente.
-- [ ] T3 — Clientes y proveedores por negocio: columna `business_id`, backfill y alcance compartido en lecturas y escrituras (S9). Route: worker. Commit: pendiente.
-- [ ] T4 — Frontend núcleo: cliente API `business`, estado de sucursales en el store de auth, `switchStore`/`archiveStore` y selector en el shell (S4, S11). Route: worker. Commit: pendiente.
-- [ ] T5 — Frontend ajustes: conmutador de sucursales, alta de sucursal y panel de datos/archivado con confirmación `ELIMINAR` (S7, S10, S11). Route: worker. Commit: pendiente.
-- [ ] T6 — Frontend consolidado: reporte consolidado por sucursal, historial de sucursal archivada y entrada de navegación (S8, S11). Route: worker. Commit: pendiente.
-- [ ] T7 — Verificación y cierre: tests de backend, `tsc` y build de frontend, paridad revisada contra la lista de S1..S12. Route: verifier. Commit: pendiente.
+- [x] T1 — Esquema y migración: `businesses`, `store.business_id/is_primary/deleted_at`, `user_stores`, índices y backfill (S2, S3). Route: worker. Commit: 1d217a6.
+- [x] T2 — Backend negocio: módulo `businesses` (listado, alta, edición, archivado, clonado de catálogo, ventas por sucursal, consolidado), `POST /auth/switch-store` y resolución de sesión por membresía (S4, S5, S6, S7, S8, S10). Route: worker. Commit: b588b25.
+- [x] T3 — Clientes y proveedores por negocio: columna `business_id`, backfill y alcance compartido en lecturas y escrituras (S9). Route: worker. Commit: 15084eb.
+- [x] T4 — Frontend núcleo: cliente API `business`, estado de sucursales en el store de auth, `switchStore`/`archiveStore` y selector en el shell (S4, S11). Route: worker. Commit: 5dd0e7b.
+- [x] T5 — Frontend ajustes: conmutador de sucursales, alta de sucursal y panel de datos/archivado con confirmación `ELIMINAR` (S7, S10, S11). Route: worker. Commit: 2a96d0f.
+- [x] T6 — Frontend consolidado: reporte consolidado por sucursal, historial de sucursal archivada y entrada de navegación (S8, S11). Route: worker. Commit: fe2f655.
+- [x] T8 — Alcance de negocio en ventas y recepción de compras: helper único `core/db/business-scope.ts` y los cuatro repositorios consumiéndolo (S9). Route: inline. Commit: 6407025.
+- [x] T9 — Código de error en el cuerpo HTTP para `AppError` (S4, S6, S7, S10). Route: inline. Commit: b436034.
+- [ ] T7 — Verificación y cierre: tests de backend, `tsc` y build de frontend, migración aplicada sobre datos reales y paridad revisada contra S1..S12. Route: verifier. Commit: pendiente.
+
+Migración de T3+T8: `drizzle/20261206183124_eminent_the_hand` (commit f26d58c).
 
 ## Log
 
@@ -43,3 +47,19 @@ Portar la feature de sucursales de `cajora-pos/` a `backend-fastify/` + `fronten
 **L3.** Estado de farmacia antes de empezar: `store` es una tabla singular sin negocio ni archivado (`backend-fastify/src/db/schema/auth.ts:15-31`), `users.store_id` es la única relación (`:38-70`), todas las tablas de negocio cuelgan de `store_id`, el JWT ya lleva `storeId`/`storeName` (`modules/auth/application/common/auth.token.ts:6-45`), no existe módulo `settings` ni `businesses`, y el frontend no tiene selector de sucursal (`components/layout/AppShell.tsx:27-29`). El frontend no tiene runner de tests (`frontend/package.json:6-11`), así que su verificación es `tsc` + build, no tests inventados.
 
 **L4.** Decisiones de adaptación (S12), tomadas por capacidades ausentes y no por preferencia: sin entitlement de plan, sin endpoints de caja por sucursal, sin outbox offline. Además, para no romper el modelo actual de usuarios, la resolución de sesión consulta la membresía y cae a `users.store_id` si no hay membresía, y el alta de usuario escribe membresía; el hueco equivalente de cajora está documentado como deuda en su propio repo (`specs/offline-cloud-roadmap.md:30`).
+
+**L5.** T1 verificado sobre datos reales, no sólo generado. La migración se aplicó en un scratch (`pg_dump` de `farmacy-postgres` a una base aparte) con `ON_ERROR_STOP` y el resultado fue: 2 sucursales → 2 negocios, 0 sucursales sin negocio, exactamente una principal por negocio y 2 membresías con rol y sucursal correctos. Los tres constraints se probaron en negativo: segunda principal por negocio, nombre duplicado en el negocio y membresía duplicada fallan con `uq_store_business_primary`, `uq_store_business_name` y `uq_user_stores_user_id_store_id`. El scratch se eliminó después.
+
+**L6.** Desvío de T1 registrado: los ids del backfill se derivan con `md5(...)::uuid` en lugar del `'b_' || md5(...)` de cajora, que no son uuids válidos en este esquema; y `store.businessId` quedó nullable en TypeScript hasta que T2 lo flipeó a `.notNull()` con el alta escribiendo el negocio, para no romper `tsc` sobre el repositorio de registro dentro de una superficie ajena.
+
+**L7.** Hueco de paridad encontrado por T3 y corregido en T8: ventas (`sales.drizzle.repository.ts`, validación de `client_id`) y recepción de compras (`batch-inventory.drizzle.repository.ts`, validación de `supplier_id`) seguían exigiendo que el cliente o el proveedor pertenecieran a **una** sucursal, así que vender con un cliente compartido del negocio fallaba. En lugar de una tercera copia del predicado se creó `src/core/db/business-scope.ts` y se migraron los cuatro consumidores; los tests de alcance de T3 (19 casos que asertan el SQL generado) siguen verdes, que es la prueba de que el helper emite exactamente el mismo predicado.
+
+**L8.** El cliente ya no depende de mensajes para discriminar errores: `errorHandler` devuelve `{ message, code }` cuando el error es un `AppError` (T9), así que `STORE_ACCESS_DENIED`, `STORE_MANAGE_FORBIDDEN`, `STORE_NAME_TAKEN` y `STORE_PRIMARY_ARCHIVE_FORBIDDEN` llegan al frontend como códigos, no como texto comparable.
+
+**L9.** Segunda migración (`20261206183124_eminent_the_hand`) generada una sola vez por el orquestador para evitar dos `drizzle-kit generate` concurrentes, con backfill de `client.business_id` y `supplier.business_id` desde la sucursal. Verificada sobre el scratch real con una fila de proveedor insertada antes de migrar: las dos columnas quedan pobladas, coinciden con el negocio de su sucursal y `store.business_id` queda `NOT NULL` en la base.
+
+**L10.** Desvíos del frontend, todos por capacidades del repo: el consolidado usa `RangeControls` con default de 30 días en lugar del enum de rangos de cajora; el filtro de filas dice «Todas / Activas / Archivadas» (cajora dice «Eliminadas») porque el borrado es lógico; el envelope de ventas es `{data, meta}` de este backend y no `{sales, total}`; y el detalle de venta abre dentro del mismo panel para no anidar dos focus-traps. El cambio de sucursal remonta `<Outlet key={store?.id}>`, que es el mecanismo de este frontend para descartar estado de pantalla (no hay caché que invalidar).
+
+**L11.** Desvíos del backend: `total_expenses` sale siempre `0` porque farmacia no tiene tabla de gastos (S12b); el consolidado filtra `status = 'completada'` para que las anuladas no sumen (cajora no filtra estado porque tiene otro modelo de ventas); el clonado copia categorías y medicamentos con `stock: 0` y sin lotes, omite existentes y es idempotente, pero no transaccional porque los repositorios de categorías y medicamentos no aceptan ejecutor; y el refresh token ahora lleva el claim `storeId` para que una sucursal conmutada sobreviva al refresh, igual que en cajora.
+
+**L12.** Estado verificado al cerrar la implementación: backend `tsc --noEmit` sin diagnósticos y `pnpm test` con 36 archivos y 318 tests verdes; frontend `tsc --noEmit` sin diagnósticos y `vite build` correcto con 2567 módulos (sólo el aviso preexistente de chunk de más de 500 kB). El frontend no tiene runner de tests y no se agregó uno: su verificación es de tipos y build, y las flows contra el backend real quedan como deuda declarada.
