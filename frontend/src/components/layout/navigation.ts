@@ -5,7 +5,6 @@ import {
   Boxes,
   ClipboardList,
   FileSpreadsheet,
-  History,
   PackagePlus,
   Pill,
   Receipt,
@@ -86,7 +85,6 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/users", label: "Usuarios", icon: ShieldCheck, roles: ["admin"] },
       { to: "/settings", label: "Ajustes", icon: Settings, roles: ["admin"] },
-      { to: "/audit", label: "Auditoría", icon: History, roles: ["admin"] },
     ],
   },
 ];

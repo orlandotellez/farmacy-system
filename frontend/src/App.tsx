@@ -1,5 +1,6 @@
 /* Route tree and provider composition for the pharmacy application. */
 
+import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { AppShell } from "@/components/layout/AppShell";
@@ -8,18 +9,24 @@ import { RequireAuth, RequireRole } from "@/lib/auth/guards";
 import { Auth } from "@/pages/auth/Auth";
 import { Categories } from "@/pages/categories/Categories";
 import { Clients } from "@/pages/clients/Clients";
-import { ComingSoon } from "@/pages/ComingSoon";
 import { Inventory } from "@/pages/inventory/Inventory";
 import { Invoices } from "@/pages/invoices/Invoices";
 import { Medicines } from "@/pages/medicines/Medicines";
 import { NotFound } from "@/pages/NotFound";
 import { Pos } from "@/pages/pos/Pos";
+import { RouteFallback } from "@/pages/RouteFallback";
 import { Prescriptions } from "@/pages/prescriptions/Prescriptions";
 import { Purchases } from "@/pages/purchases/Purchases";
 import { Sales } from "@/pages/sales/Sales";
+import { Settings } from "@/pages/settings/Settings";
 import { Suppliers } from "@/pages/suppliers/Suppliers";
+import { Users } from "@/pages/users/Users";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { ThemeProvider } from "@/providers/ThemeProvider";
+
+const Reports = lazy(() =>
+  import("@/pages/reports/Reports").then((module) => ({ default: module.Reports })),
+);
 
 const CATALOG_ROLES = ["admin", "farmaceutico", "bodeguero"] as const;
 const REPORT_ROLES = ["admin", "farmaceutico"] as const;
@@ -84,11 +91,9 @@ export function App() {
                   path="/reports"
                   element={
                     <RequireRole allowed={REPORT_ROLES}>
-                      <ComingSoon
-                        eyebrow="Análisis"
-                        title="Reportes"
-                        subtitle="Ingresos, flujo de caja y productos top."
-                      />
+                      <Suspense fallback={<RouteFallback />}>
+                        <Reports />
+                      </Suspense>
                     </RequireRole>
                   }
                 />
@@ -96,11 +101,7 @@ export function App() {
                   path="/users"
                   element={
                     <RequireRole allowed={ADMIN_ROLES}>
-                      <ComingSoon
-                        eyebrow="Administración"
-                        title="Usuarios"
-                        subtitle="Equipo, roles y sesiones activas."
-                      />
+                      <Users />
                     </RequireRole>
                   }
                 />
@@ -108,23 +109,7 @@ export function App() {
                   path="/settings"
                   element={
                     <RequireRole allowed={ADMIN_ROLES}>
-                      <ComingSoon
-                        eyebrow="Administración"
-                        title="Ajustes"
-                        subtitle="Datos de la sucursal, impresoras y tickets."
-                      />
-                    </RequireRole>
-                  }
-                />
-                <Route
-                  path="/audit"
-                  element={
-                    <RequireRole allowed={ADMIN_ROLES}>
-                      <ComingSoon
-                        eyebrow="Administración"
-                        title="Auditoría"
-                        subtitle="Registro de acciones sensibles."
-                      />
+                      <Settings />
                     </RequireRole>
                   }
                 />
