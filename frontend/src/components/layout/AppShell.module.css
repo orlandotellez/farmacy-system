@@ -231,6 +231,6 @@
   }
 
   .content {
-    padding: 16px 14px 24px;
+    padding: 16px 14px calc(var(--mobile-tabbar-height) + env(safe-area-inset-bottom) + 24px);
   }
 }

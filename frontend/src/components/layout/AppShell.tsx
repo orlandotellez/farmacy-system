@@ -8,6 +8,7 @@ import { canAccess } from "@/lib/auth/roles";
 import { useAuthStore } from "@/lib/auth/store";
 
 import { Logo } from "./Logo";
+import { MobileTabBar } from "./MobileTabBar";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
 import { NAV_GROUPS } from "./navigation";
@@ -111,6 +112,8 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+
+      <MobileTabBar />
     </div>
   );
 }

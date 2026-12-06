@@ -121,3 +121,21 @@
   padding: var(--space-5);
   overflow-y: auto;
 }
+
+@media (max-width: 1023px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    margin: 0;
+  }
+
+  .leftPanel {
+    border-right: none;
+    min-height: 50vh;
+  }
+
+  .summaryPanel {
+    border-top: 1px solid var(--border);
+    overflow-y: visible;
+  }
+}
