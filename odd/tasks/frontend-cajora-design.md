@@ -16,15 +16,15 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 
 ## Tasks
 
-- [ ] T1 — Tokens de diseño y estilos globales (S1, S2, S7, S8). Route: inline. Commit: pendiente.
-- [ ] T2 — Primitivas compartidas: Button, Input, Select, Card, Badge, Modal, ConfirmDialog, Toast, DataTable, Pagination, Skeleton, PageTitle, EmptyState (S2, S5, S6, S7). Route: worker. Commit: pendiente.
-- [ ] T3 — Cliente API, tipos y errores contra `http://localhost:3001/api/v1` (S8). Route: worker. Commit: pendiente.
-- [ ] T4 — Auth: store, provider, guardas por rol, persistencia y refresh (S8). Route: worker. Commit: pendiente.
-- [ ] T5 — AppShell: sidebar de 224px, grupos de navegación, UserMenu, ThemeToggle, drawer móvil (S3). Route: inline. Commit: pendiente.
-- [ ] T6 — Login y registro de farmacia con el split de Cajora (S4). Route: inline. Commit: pendiente.
-- [ ] T7 — POS: carrito, escaneo de código de barras, métodos de pago y venta (S3, S5). Route: worker. Commit: pendiente.
-- [ ] T8 — Medicamentos: listado paginado, búsqueda, alta y edición (S5, S6). Route: worker. Commit: pendiente.
-- [ ] T9 — Router, providers, `index.html` y ventana de Tauri (S3, S8). Route: inline. Commit: pendiente.
+- [x] T1 — Tokens de diseño y estilos globales (S1, S2, S7, S8). Route: inline. Commit: 2dcb943.
+- [x] T2 — Primitivas compartidas (S2, S5, S6, S7). Route: worker. Commit: 2dcb943.
+- [x] T3 — Cliente API, tipos y errores contra `http://localhost:3001/api/v1` (S8). Route: worker. Commit: ee1cd12.
+- [x] T4 — Auth: store, provider, guardas por rol, persistencia y refresh (S8). Route: worker. Commit: ee1cd12.
+- [x] T5 — AppShell: sidebar de 224px, grupos, UserMenu, ThemeToggle, drawer móvil (S3). Route: inline. Commit: 3108809.
+- [x] T6 — Login y registro de farmacia con el split de Cajora (S4). Route: inline. Commit: 3108809.
+- [x] T7 — POS: carrito, escaneo, métodos de pago y venta (S3, S5). Route: worker. Commit: 6852e2c.
+- [x] T8 — Medicamentos: listado paginado, búsqueda, alta y edición (S5, S6). Route: worker. Commit: 6852e2c.
+- [x] T9 — Router, providers, `index.html` y ventana de Tauri (S3, S8). Route: inline. Commit: d0cc786.
 
 ## Log
 
@@ -47,3 +47,11 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 **L9.** Advertencia de accesibilidad registrada para el usuario: `#0284c7` como relleno de botón con texto blanco da 4.04:1, por debajo del 4.5:1 de WCAG AA. El resto de los pares pasa. Si el usuario pide AA estricto, el relleno baja a `#0369a1` (5.9:1) dentro de la misma familia.
 
 **L10.** `formatCurrency` usa `Intl` con locale `es-EC`, por lo que el separador decimal es coma (`$12,50`). Es lo correcto para Ecuador y se conserva, aunque el ejemplo del handoff hubiera sido `$12.50`.
+
+**L11.** Los dos workers de páginas murieron a mitad de camino cuando el host reinició el proceso padre. El trabajo en disco sobrevivió: `usePosCart.ts`, `SaleSearch.tsx`/`.module.css`, `CartLine.tsx`/`.module.css` y `useMedicinesQuery.ts` compilaban sin errores. Se relanzaron con alcance reducido —solo `Pos.tsx`, `SaleSummary`, `Medicines.tsx` y `MedicineModal`— con la instrucción explícita de leer y reutilizar lo existente.
+
+**L12.** El backend no tiene campo `notes` en la venta: ni `CreateSaleDtoSchema`, ni la tabla `sale`, ni `SalePayload` lo declaran, aunque `specs/modules/api/11-sales.md:43` lo liste. Se omitió el control de notas en el POS: enviarlo exigiría una migración y un cambio de DTO, y agregar solo el textarea descartaría la nota del usuario en silencio.
+
+**L13.** Verificación de la entrega 1: `npx tsc --noEmit` sin diagnósticos, `pnpm build` correcto (1826 módulos, 324 kB de JS, 103 kB gzip), dev server sirviendo en `http://localhost:1420`. Sin hex sueltos, sin `any`, sin `@ts-ignore`, sin TODO en `src/components`, `src/pages`, `src/lib` ni `src/providers`. El login end-to-end no se pudo probar: el backend no respondía en el puerto 3001 y no hay Postgres ni Redis levantados.
+
+**L14.** Límite de la rebanada: 8.975 líneas autoradas en 5 commits sobre `feat/frontend-cajora-design`, muy por encima del objetivo de ~400 líneas por rebanada. Es una sola feature de aplicación nueva, así que se entrega completa; al publicar hay que decidir la forma de entrega (un PR grande o PRs encadenados por capa).
