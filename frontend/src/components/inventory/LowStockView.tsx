@@ -1,5 +1,6 @@
 /* Low-stock view: backend alert list returned without pagination, with its own
-   retry counter, a caption that surfaces the reported count and the row detail panel. */
+   retry counter, a filter bar that surfaces the reported count because the
+   endpoint takes no search parameter, and the row detail panel. */
 
 import { useCallback, useEffect, useState } from "react";
 import { TriangleAlert } from "lucide-react";
@@ -7,6 +8,7 @@ import { ApiError, inventoryApi } from "@/lib/api";
 import type { ProductStock } from "@/lib/api";
 import { Badge, DataTable } from "@/components/ui";
 import type { Column } from "@/components/ui";
+import { FilterBar } from "@/components/filters";
 import { formatNumber } from "@/lib/utils/format";
 import { StockPanel } from "./StockPanel";
 import { MovementModal } from "./MovementModal";
@@ -85,14 +87,17 @@ export function LowStockView({ reloadToken }: LowStockViewProps) {
 
   return (
     <>
-      {!loading && error === null && count > 0 ? (
-        <p className={styles.caption}>
-          <strong>{formatNumber(count)}</strong>{" "}
-          {count === 1
-            ? "medicamento está en o por debajo de su umbral."
-            : "medicamentos están en o por debajo de su umbral."}
-        </p>
-      ) : null}
+      <FilterBar>
+        {!loading && error === null && count > 0 ? (
+          <p className={styles.caption}>
+            <strong>{formatNumber(count)}</strong>{" "}
+            {count === 1
+              ? "medicamento está en o por debajo de su umbral."
+              : "medicamentos están en o por debajo de su umbral."}
+          </p>
+        ) : null}
+      </FilterBar>
+
       <DataTable<ProductStock>
         columns={COLUMNS}
         rows={items}

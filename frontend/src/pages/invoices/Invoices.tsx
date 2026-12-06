@@ -3,18 +3,27 @@
    cancellation. */
 
 import { useState } from "react";
-import { Ban, Eye, FileText, Plus, Search } from "lucide-react";
+import { Ban, Eye, FileText, Plus } from "lucide-react";
 import type { Invoice, InvoiceStatus } from "@/lib/api";
 import {
   Badge,
   Button,
   DataTable,
-  Input,
   PageTitle,
   Pagination,
   Select,
 } from "@/components/ui";
 import type { Column, SelectOption } from "@/components/ui";
+import {
+  ClearFiltersButton,
+  FILTER_PANEL_ID,
+  FilterBar,
+  FilterButton,
+  FilterField,
+  FilterPanel,
+  SearchField,
+  countActiveFilters,
+} from "@/components/filters";
 import { CancelInvoiceDialog } from "@/components/invoices/CancelInvoiceDialog";
 import { InvoicePanel } from "@/components/invoices/InvoicePanel";
 import { InvoiceModal } from "@/components/invoices/InvoiceModal";
@@ -57,12 +66,16 @@ export function Invoices() {
     setSearch,
     setStatus,
     setPage,
+    resetFilters,
     refresh,
   } = useInvoicesQuery();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [panelInvoice, setPanelInvoice] = useState<Invoice | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Invoice | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const activeFilters = countActiveFilters(status !== undefined);
 
   function cancelFromPanel(invoice: Invoice) {
     setPanelInvoice(null);
@@ -164,23 +177,38 @@ export function Invoices() {
         }
       />
 
-      <div className={styles.toolbar}>
-        <Input
-          label="Buscar"
-          type="search"
-          icon={Search}
-          autoComplete="off"
-          placeholder="Número, nombre o documento del cliente…"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <Select
-          label="Estado"
-          options={STATUS_OPTIONS}
-          value={status ?? ""}
-          onChange={(value) => setStatus(toInvoiceStatus(value))}
-        />
-      </div>
+      <FilterBar
+        search={
+          <SearchField
+            value={search}
+            onChange={setSearch}
+            placeholder="Número, nombre o documento del cliente…"
+            label="Buscar factura"
+          />
+        }
+        actions={
+          <>
+            <FilterButton
+              open={filtersOpen}
+              count={activeFilters}
+              onToggle={() => setFiltersOpen((open) => !open)}
+            />
+            {activeFilters > 0 ? <ClearFiltersButton onClick={resetFilters} /> : null}
+          </>
+        }
+      />
+
+      <FilterPanel open={filtersOpen} id={FILTER_PANEL_ID}>
+        <FilterField label="Estado" htmlFor="invoices-filter-status" minWidth="180px">
+          <Select
+            id="invoices-filter-status"
+            size="compact"
+            options={STATUS_OPTIONS}
+            value={status ?? ""}
+            onChange={(value) => setStatus(toInvoiceStatus(value))}
+          />
+        </FilterField>
+      </FilterPanel>
 
       <DataTable<Invoice>
         columns={columns}

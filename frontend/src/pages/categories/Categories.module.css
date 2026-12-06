@@ -1,18 +1,5 @@
-/* Categories screen layout: search toolbar card and table cell typography with
-   Cajora geometry taken from the shared tokens. */
-
-.toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: end;
-  max-width: 520px;
-  margin-bottom: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-}
+/* Categories screen layout: table cell typography with Cajora geometry taken from the
+   shared tokens. */
 
 .nameValue {
   font-weight: 600;
@@ -51,10 +38,4 @@
 
 .paginationSlot {
   width: 100%;
-}
-
-@media (max-width: 860px) {
-  .toolbar {
-    max-width: none;
-  }
 }

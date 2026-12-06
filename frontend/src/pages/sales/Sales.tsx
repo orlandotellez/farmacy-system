@@ -17,7 +17,16 @@ import {
 import type { Column, SelectOption } from "@/components/ui";
 import { CancelSaleDialog } from "@/components/sales/CancelSaleDialog";
 import { SalePanel } from "@/components/sales/SalePanel";
-import { useSalesQuery } from "@/components/sales/useSalesQuery";
+import { todayDateInput, useSalesQuery } from "@/components/sales/useSalesQuery";
+import {
+  ClearFiltersButton,
+  FILTER_PANEL_ID,
+  FilterBar,
+  FilterButton,
+  FilterField,
+  FilterPanel,
+  countActiveFilters,
+} from "@/components/filters";
 import { PAYMENT_METHOD_OPTIONS, paymentMethodLabel, shortSaleId } from "@/components/pos/SaleSummary";
 import { formatCurrency, formatDateTime, formatNumber } from "@/lib/utils/format";
 import styles from "./Sales.module.css";
@@ -83,11 +92,20 @@ export function Sales() {
     setPaymentMethod,
     setStatus,
     setPage,
+    resetFilters,
     refresh,
   } = useSalesQuery();
 
   const [panelSale, setPanelSale] = useState<Sale | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Sale | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const defaultRange = todayDateInput();
+  const activeFilters = countActiveFilters(
+    from !== defaultRange || to !== defaultRange,
+    paymentMethod !== undefined,
+    status !== undefined,
+  );
 
   function cancelFromPanel(sale: Sale) {
     setPanelSale(null);
@@ -190,34 +208,59 @@ export function Sales() {
         subtitle={describeTotal(total, report ? report.total_revenue : null)}
       />
 
-      <div className={styles.toolbar}>
-        <Input
-          label="Desde"
-          type="date"
-          value={from}
-          max={to.length > 0 ? to : undefined}
-          onChange={(event) => setFrom(event.target.value)}
-        />
-        <Input
-          label="Hasta"
-          type="date"
-          value={to}
-          min={from.length > 0 ? from : undefined}
-          onChange={(event) => setTo(event.target.value)}
-        />
-        <Select
-          label="Método de pago"
-          options={PAYMENT_FILTER_OPTIONS}
-          value={paymentMethod ?? ""}
-          onChange={(value) => setPaymentMethod(toPaymentMethod(value))}
-        />
-        <Select
-          label="Estado"
-          options={STATUS_OPTIONS}
-          value={status ?? ""}
-          onChange={(value) => setStatus(toSaleStatus(value))}
-        />
-      </div>
+      <FilterBar
+        actions={
+          <>
+            <FilterButton
+              open={filtersOpen}
+              count={activeFilters}
+              onToggle={() => setFiltersOpen((open) => !open)}
+            />
+            {activeFilters > 0 ? <ClearFiltersButton onClick={resetFilters} /> : null}
+          </>
+        }
+      />
+
+      <FilterPanel open={filtersOpen} id={FILTER_PANEL_ID}>
+        <FilterField label="Desde" htmlFor="sales-filter-from" minWidth="176px">
+          <Input
+            id="sales-filter-from"
+            size="compact"
+            type="date"
+            value={from}
+            max={to.length > 0 ? to : undefined}
+            onChange={(event) => setFrom(event.target.value)}
+          />
+        </FilterField>
+        <FilterField label="Hasta" htmlFor="sales-filter-to" minWidth="176px">
+          <Input
+            id="sales-filter-to"
+            size="compact"
+            type="date"
+            value={to}
+            min={from.length > 0 ? from : undefined}
+            onChange={(event) => setTo(event.target.value)}
+          />
+        </FilterField>
+        <FilterField label="Método de pago" htmlFor="sales-filter-payment" minWidth="190px">
+          <Select
+            id="sales-filter-payment"
+            size="compact"
+            options={PAYMENT_FILTER_OPTIONS}
+            value={paymentMethod ?? ""}
+            onChange={(value) => setPaymentMethod(toPaymentMethod(value))}
+          />
+        </FilterField>
+        <FilterField label="Estado" htmlFor="sales-filter-status" minWidth="170px">
+          <Select
+            id="sales-filter-status"
+            size="compact"
+            options={STATUS_OPTIONS}
+            value={status ?? ""}
+            onChange={(value) => setStatus(toSaleStatus(value))}
+          />
+        </FilterField>
+      </FilterPanel>
 
       {rangeReady ? (
         <section className={styles.stats} aria-label="Resumen del rango">

@@ -23,6 +23,7 @@ export interface PurchasesQueryState {
   setSearch(value: string): void;
   setStatus(value: PurchaseStatus | ""): void;
   setPage(value: number): void;
+  resetFilters(): void;
   refresh(): void;
 }
 
@@ -97,6 +98,13 @@ export function usePurchasesQuery(): PurchasesQueryState {
   }, []);
 
   const setPage = useCallback((value: number) => setPageValue(value), []);
+
+  const resetFilters = useCallback(() => {
+    setSearchValue("");
+    setStatusValue("");
+    setPageValue(1);
+  }, []);
+
   const refresh = useCallback(() => setReloadToken((token) => token + 1), []);
 
   return {
@@ -112,6 +120,7 @@ export function usePurchasesQuery(): PurchasesQueryState {
     setSearch,
     setStatus,
     setPage,
+    resetFilters,
     refresh,
   };
 }

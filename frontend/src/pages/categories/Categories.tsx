@@ -1,20 +1,20 @@
-/* Categories catalogue screen: search toolbar, paginated table tied to the
+/* Categories catalogue screen: borderless search bar, paginated table tied to the
    categories query hook, plus the create/edit dialog and delete confirmation. */
 
 import { useState } from "react";
-import { Pencil, Plus, Search, Tags, Trash2 } from "lucide-react";
+import { Pencil, Plus, Tags, Trash2 } from "lucide-react";
 import { ApiError, categoriesApi } from "@/lib/api";
 import type { Category } from "@/lib/api";
 import {
   Button,
   ConfirmDialog,
   DataTable,
-  Input,
   PageTitle,
   Pagination,
   useToast,
 } from "@/components/ui";
 import type { Column } from "@/components/ui";
+import { FilterBar, SearchField } from "@/components/filters";
 import { CategoryModal } from "@/components/categories/CategoryModal";
 import { CategoryPanel } from "@/components/categories/CategoryPanel";
 import { useCategoriesQuery } from "@/components/categories/useCategoriesQuery";
@@ -156,17 +156,15 @@ export function Categories() {
         }
       />
 
-      <div className={styles.toolbar}>
-        <Input
-          label="Buscar"
-          type="search"
-          icon={Search}
-          autoComplete="off"
-          placeholder="Buscar por nombre o descripción…"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-      </div>
+      <FilterBar
+        search={
+          <SearchField
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por nombre o descripción…"
+          />
+        }
+      />
 
       <DataTable<Category>
         columns={columns}

@@ -1,11 +1,13 @@
 /* Stock view: paginated medicine stock with its low-stock threshold, the
-   availability badge and the per-row detail panel that opens stock movements. */
+   availability badge, the search bar and the per-row detail panel that opens
+   stock movements. */
 
 import { useEffect, useState } from "react";
 import { Pill } from "lucide-react";
 import { Badge, DataTable, Pagination } from "@/components/ui";
 import type { Column } from "@/components/ui";
 import { useMedicinesQuery } from "@/components/medicines/useMedicinesQuery";
+import { FilterBar, SearchField } from "@/components/filters";
 import type { Medicine, ProductStock } from "@/lib/api";
 import { formatNumber } from "@/lib/utils/format";
 import { StockPanel } from "./StockPanel";
@@ -53,7 +55,7 @@ export interface StockViewProps {
 }
 
 export function StockView({ reloadToken }: StockViewProps) {
-  const { items, loading, error, page, limit, total, totalPages, setPage, refresh } =
+  const { items, loading, error, page, limit, total, totalPages, search, setSearch, setPage, refresh } =
     useMedicinesQuery();
   const [selected, setSelected] = useState<ProductStock | null>(null);
   const [movementTarget, setMovementTarget] = useState<ProductStock | null>(null);
@@ -64,6 +66,17 @@ export function StockView({ reloadToken }: StockViewProps) {
 
   return (
     <>
+      <FilterBar
+        search={
+          <SearchField
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar medicamento…"
+            label="Buscar medicamento en stock"
+          />
+        }
+      />
+
       <DataTable<ProductStock>
         columns={COLUMNS}
         rows={items.map(toProductStock)}

@@ -1,26 +1,5 @@
-/* Prescriptions screen layout: search and status toolbar card and table cell
-   typography using Cajora geometry from the shared tokens. */
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-}
-
-.searchSlot {
-  flex: 1 1 320px;
-  min-width: 0;
-}
-
-.statusSlot {
-  flex: 0 0 180px;
-}
+/* Prescriptions screen layout: table cell typography using Cajora geometry from
+   the shared tokens. */
 
 .primaryCell {
   display: flex;
@@ -75,10 +54,4 @@
 
 .paginationSlot {
   width: 100%;
-}
-
-@media (max-width: 720px) {
-  .statusSlot {
-    flex: 1 1 100%;
-  }
 }

@@ -1,8 +1,8 @@
-/* Prescriptions screen: search and status toolbar, paginated table whose rows
+/* Prescriptions screen: search and status filters, paginated table whose rows
    open the detail panel, the create/edit dialog and the confirmations. */
 
 import { useState } from "react";
-import { CheckCircle2, Eye, Plus, Search, Trash2 } from "lucide-react";
+import { CheckCircle2, Eye, Plus, Trash2 } from "lucide-react";
 import { ApiError, prescriptionsApi } from "@/lib/api";
 import type { Prescription, PrescriptionStatus } from "@/lib/api";
 import {
@@ -10,13 +10,22 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
-  Input,
   PageTitle,
   Pagination,
   Select,
   useToast,
 } from "@/components/ui";
 import type { BadgeTone, Column, SelectOption } from "@/components/ui";
+import {
+  ClearFiltersButton,
+  FILTER_PANEL_ID,
+  FilterBar,
+  FilterButton,
+  FilterField,
+  FilterPanel,
+  SearchField,
+  countActiveFilters,
+} from "@/components/filters";
 import { PrescriptionModal } from "@/components/prescriptions/PrescriptionModal";
 import { PrescriptionPanel } from "@/components/prescriptions/PrescriptionPanel";
 import { usePrescriptionsQuery } from "@/components/prescriptions/usePrescriptionsQuery";
@@ -76,6 +85,7 @@ export function Prescriptions() {
     setSearch,
     setStatus,
     setPage,
+    resetFilters,
     refresh,
   } = usePrescriptionsQuery();
   const toast = useToast();
@@ -87,6 +97,9 @@ export function Prescriptions() {
   const [validating, setValidating] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Prescription | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const activeFilters = countActiveFilters(status !== undefined);
 
   function closeModal() {
     setModalOpen(false);
@@ -255,27 +268,38 @@ export function Prescriptions() {
         }
       />
 
-      <div className={styles.toolbar}>
-        <div className={styles.searchSlot}>
-          <Input
-            label="Buscar"
-            type="search"
-            icon={Search}
-            autoComplete="off"
-            placeholder="Buscar por número, médico o cliente…"
+      <FilterBar
+        search={
+          <SearchField
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={setSearch}
+            placeholder="Buscar por número, médico o cliente…"
+            label="Buscar receta"
           />
-        </div>
-        <div className={styles.statusSlot}>
+        }
+        actions={
+          <>
+            <FilterButton
+              open={filtersOpen}
+              count={activeFilters}
+              onToggle={() => setFiltersOpen((open) => !open)}
+            />
+            {activeFilters > 0 ? <ClearFiltersButton onClick={resetFilters} /> : null}
+          </>
+        }
+      />
+
+      <FilterPanel open={filtersOpen} id={FILTER_PANEL_ID}>
+        <FilterField label="Estado" htmlFor="prescriptions-filter-status" minWidth="180px">
           <Select
-            label="Estado"
+            id="prescriptions-filter-status"
+            size="compact"
             options={STATUS_OPTIONS}
             value={status ?? ""}
             onChange={(value) => setStatus(toStatusFilter(value))}
           />
-        </div>
-      </div>
+        </FilterField>
+      </FilterPanel>
 
       <DataTable<Prescription>
         columns={columns}

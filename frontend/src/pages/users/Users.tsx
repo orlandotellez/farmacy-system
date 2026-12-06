@@ -3,7 +3,7 @@
    remove their own account. */
 
 import { useState } from "react";
-import { Pencil, Plus, Search, Trash2, UserRound } from "lucide-react";
+import { Pencil, Plus, Trash2, UserRound } from "lucide-react";
 import { ApiError, usersApi } from "@/lib/api";
 import type { Role, User } from "@/lib/api";
 import {
@@ -11,13 +11,22 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
-  Input,
   PageTitle,
   Pagination,
   Select,
   useToast,
 } from "@/components/ui";
 import type { Column, SelectOption } from "@/components/ui";
+import {
+  ClearFiltersButton,
+  FILTER_PANEL_ID,
+  FilterBar,
+  FilterButton,
+  FilterField,
+  FilterPanel,
+  SearchField,
+  countActiveFilters,
+} from "@/components/filters";
 import { UserModal } from "@/components/users/UserModal";
 import { UserPanel } from "@/components/users/UserPanel";
 import { SELF_DELETE_TITLE } from "@/components/users/userGuard";
@@ -56,6 +65,7 @@ export function Users() {
     setSearch,
     setRole,
     setPage,
+    resetFilters,
     refresh,
   } = useUsersQuery();
   const toast = useToast();
@@ -66,6 +76,9 @@ export function Users() {
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
   const [detailTarget, setDetailTarget] = useState<User | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const activeFilters = countActiveFilters(role !== undefined);
 
   function openCreate() {
     setEditing(null);
@@ -186,23 +199,38 @@ export function Users() {
         }
       />
 
-      <div className={styles.toolbar}>
-        <Input
-          label="Buscar"
-          type="search"
-          icon={Search}
-          autoComplete="off"
-          placeholder="Buscar por nombre o correo…"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <Select
-          label="Rol"
-          options={ROLE_FILTER_OPTIONS}
-          value={role ?? ""}
-          onChange={(value) => setRole(toRoleFilter(value))}
-        />
-      </div>
+      <FilterBar
+        search={
+          <SearchField
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por nombre o correo…"
+            label="Buscar usuario"
+          />
+        }
+        actions={
+          <>
+            <FilterButton
+              open={filtersOpen}
+              count={activeFilters}
+              onToggle={() => setFiltersOpen((open) => !open)}
+            />
+            {activeFilters > 0 ? <ClearFiltersButton onClick={resetFilters} /> : null}
+          </>
+        }
+      />
+
+      <FilterPanel open={filtersOpen} id={FILTER_PANEL_ID}>
+        <FilterField label="Rol" htmlFor="users-filter-role" minWidth="190px">
+          <Select
+            id="users-filter-role"
+            size="compact"
+            options={ROLE_FILTER_OPTIONS}
+            value={role ?? ""}
+            onChange={(value) => setRole(toRoleFilter(value))}
+          />
+        </FilterField>
+      </FilterPanel>
 
       <DataTable<User>
         columns={columns}

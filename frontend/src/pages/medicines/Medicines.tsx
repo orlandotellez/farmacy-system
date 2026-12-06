@@ -1,8 +1,8 @@
-/* Medicines catalogue screen: filter toolbar, paginated table tied to the
-   catalogue query hook, plus create/edit dialog and delete confirmation. */
+/* Medicines catalogue screen: borderless filter bar with the filter selects behind
+   an inline disclosure panel, paginated table, create/edit dialog and delete confirmation. */
 
 import { useState } from "react";
-import { Pencil, Pill, Plus, Search, Trash2 } from "lucide-react";
+import { Pencil, Pill, Plus, Trash2 } from "lucide-react";
 import { ApiError, medicinesApi } from "@/lib/api";
 import type { Medicine } from "@/lib/api";
 import {
@@ -10,12 +10,21 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
-  Input,
   PageTitle,
   Pagination,
   Select,
   useToast,
 } from "@/components/ui";
+import {
+  ClearFiltersButton,
+  FILTER_PANEL_ID,
+  FilterBar,
+  FilterButton,
+  FilterField,
+  FilterPanel,
+  SearchField,
+  countActiveFilters,
+} from "@/components/filters";
 import type { BadgeTone, Column, SelectOption } from "@/components/ui";
 import { MedicineModal } from "@/components/medicines/MedicineModal";
 import { MedicinePanel } from "@/components/medicines/MedicinePanel";
@@ -85,16 +94,20 @@ export function Medicines() {
     setSearch,
     setActive,
     setRequiresPrescription,
+    resetFilters,
     setPage,
     refresh,
   } = useMedicinesQuery();
   const toast = useToast();
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Medicine | null>(null);
   const [selected, setSelected] = useState<Medicine | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Medicine | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const filterCount = countActiveFilters(active !== undefined, requiresPrescription !== undefined);
 
   function openCreate() {
     setSelected(null);
@@ -231,29 +244,46 @@ export function Medicines() {
         }
       />
 
-      <div className={styles.toolbar}>
-        <Input
-          label="Buscar"
-          type="search"
-          icon={Search}
-          autoComplete="off"
-          placeholder="Buscar por nombre, principio activo o código…"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <Select
-          label="Estado"
-          options={ACTIVE_OPTIONS}
-          value={fromBooleanFilter(active)}
-          onChange={(value) => setActive(toBooleanFilter(value))}
-        />
-        <Select
-          label="Receta"
-          options={PRESCRIPTION_OPTIONS}
-          value={fromBooleanFilter(requiresPrescription)}
-          onChange={(value) => setRequiresPrescription(toBooleanFilter(value))}
-        />
-      </div>
+      <FilterBar
+        search={
+          <SearchField
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por nombre, principio activo o código…"
+          />
+        }
+        actions={
+          <>
+            <FilterButton
+              open={filtersOpen}
+              onToggle={() => setFiltersOpen((open) => !open)}
+              count={filterCount}
+            />
+            {filterCount > 0 ? <ClearFiltersButton onClick={resetFilters} /> : null}
+          </>
+        }
+      />
+
+      <FilterPanel open={filtersOpen} id={FILTER_PANEL_ID}>
+        <FilterField label="Estado" htmlFor="medicines-filter-active" minWidth="180px">
+          <Select
+            id="medicines-filter-active"
+            size="compact"
+            options={ACTIVE_OPTIONS}
+            value={fromBooleanFilter(active)}
+            onChange={(value) => setActive(toBooleanFilter(value))}
+          />
+        </FilterField>
+        <FilterField label="Receta" htmlFor="medicines-filter-prescription" minWidth="180px">
+          <Select
+            id="medicines-filter-prescription"
+            size="compact"
+            options={PRESCRIPTION_OPTIONS}
+            value={fromBooleanFilter(requiresPrescription)}
+            onChange={(value) => setRequiresPrescription(toBooleanFilter(value))}
+          />
+        </FilterField>
+      </FilterPanel>
 
       <DataTable<Medicine>
         columns={columns}

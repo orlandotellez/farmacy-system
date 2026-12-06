@@ -30,6 +30,7 @@ export interface SalesQueryState {
   setPaymentMethod(value: PaymentMethod | undefined): void;
   setStatus(value: SaleStatus | undefined): void;
   setPage(value: number): void;
+  resetFilters(): void;
   refresh(): void;
 }
 
@@ -46,9 +47,13 @@ function toDateInput(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+export function todayDateInput(): string {
+  return toDateInput(new Date());
+}
+
 export function useSalesQuery(): SalesQueryState {
-  const [from, setFromValue] = useState(() => toDateInput(new Date()));
-  const [to, setToValue] = useState(() => toDateInput(new Date()));
+  const [from, setFromValue] = useState(todayDateInput);
+  const [to, setToValue] = useState(todayDateInput);
   const [paymentMethod, setPaymentMethodValue] = useState<PaymentMethod | undefined>(undefined);
   const [status, setStatusValue] = useState<SaleStatus | undefined>(undefined);
   const [page, setPageValue] = useState(1);
@@ -151,6 +156,14 @@ export function useSalesQuery(): SalesQueryState {
 
   const setPage = useCallback((value: number) => setPageValue(value), []);
 
+  const resetFilters = useCallback(() => {
+    setFromValue(todayDateInput());
+    setToValue(todayDateInput());
+    setPaymentMethodValue(undefined);
+    setStatusValue(undefined);
+    setPageValue(1);
+  }, []);
+
   const refresh = useCallback(() => setReloadToken((token) => token + 1), []);
 
   return {
@@ -173,6 +186,7 @@ export function useSalesQuery(): SalesQueryState {
     setPaymentMethod,
     setStatus,
     setPage,
+    resetFilters,
     refresh,
   };
 }

@@ -12,6 +12,7 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 - **S6.** Los diálogos siguen el patrón de Cajora: radio `1rem`, `padding: 24px`, `width: 90%`, `max-width: 380px`, título de 16px, cuerpo de 14px y botones `8px 16px` a radio `1rem` en 13px.
 - **S7.** La filosofía de superficie de Cajora se conserva: bordes de 1px en lugar de sombras, con el marco del shell como única excepción.
 - **S8.** Se mantienen las pilas declaradas por las specs de farmacia: React 19, React Router 7, CSS Modules sin Tailwind, `lucide-react` para íconos y `recharts` para gráficos.
+- **S13.** Los filtros de las pantallas de listado siguen el patrón de Cajora: "ahora lo que haras es mejorar el diseno de los filtros, mira como cajora lo hace primeramente, asi mismo quiero, como cajora". Se copia la anatomía real de la barra de filtros de Cajora, no una interpretación propia.
 - **S12.** El backend del sistema de farmacia implementa SSE y tiempo real guiado por el backend de Cajora: "quiero que al igual que cajora implementes en el backend todo el sse y tiempo real, guiate de backend fastify de cajora, implementalo aqui el sse". El transporte, la autenticación del stream, el catálogo de eventos y el fan-out deben seguir el patrón que Cajora ya tiene en producción, adaptados al dominio de farmacia.
 - **S11.** El POS se ve como el de Cajora pero minimalista: "que el diseño del pos se parezca al de cajora, este es el actual … pero lo quiero minimalista como el de cajora". Un solo marco, un solo divisor vertical, sin título de página, sin tarjetas apiladas, sin bordes duplicados: el estado vacío es un ícono y una línea, y el total en tipografía grande es el ancla del panel derecho. El marco nunca crece con el contenido, para que las esquinas inferiores se vean siempre.
 - **S10.** Cada registro de una tabla es clickeable y abre un panel que se desliza de derecha a izquierda, como en Cajora: "que cada registro de una tabla sea clickeable y me abra el modal deslizable de derecha a izquierda". El panel lleva el detalle del registro y acciones en el pie. El login se parece al de Cajora: "que la pantalla de login se parezca a la de cajora", con su shell de borde de 1px sin radio y `min-height: calc(100svh - 6rem)`. El marco de contenido mantiene el radio y el sidebar no lleva borde a la par: "el contenido esta como con un border radius y el disebar no tiene a la par un borde".
@@ -51,6 +52,11 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 
 - [x] T23 — Hub SSE: registro por sucursal, pub/sub de Redis, heartbeat y apagado ordenado (S12). Route: worker. Commit: 7b9bf29.
 - [x] T24 — Emisión de eventos en los doce controladores con mutación, 35 eventos (S12). Route: worker. Commit: pendiente.
+### Filtros
+
+- [ ] T26 — Primitivas de filtro: FilterBar, SearchField, FilterButton con contador, panel inline y Limpiar (S13). Route: worker. Commit: pendiente.
+- [x] T27 — Aplicar el patrón en medicamentos, categorías, clientes y proveedores (S13). Route: worker. Commit: pendiente.
+- [ ] T28 — Aplicar el patrón en ventas, facturas, usuarios, recetas e inventario (S13). Route: worker. Commit: pendiente.
 - [ ] T25 — Consumo realtime en el frontend: invalidación de listas al recibir eventos (S12). Route: pendiente. Commit: pendiente.
 
 ## Log
@@ -137,3 +143,11 @@ Adoptar la geometría y anatomía visual de Cajora POS en el frontend de farmaci
 **L37.** Defecto encontrado en la verificación end-to-end, y heredado del diseño de Cajora: el evento llegaba **dos veces**. `sseEmit` publica en Redis y además difunde localmente, y el suscriptor del mismo proceso recibe el eco de su propia publicación y vuelve a difundir. En Cajora no se nota porque su cliente invalida listas, que es idempotente. Se corrigió sellando el sobre con un `origin` por instancia y descartando en el suscriptor los mensajes propios. Verificado después sobre socket real: la mutación produce exactamente un evento.
 
 **L38.** Estado del SSE: 35 eventos emitidos desde los doce controladores con mutación, 262 tests verdes (30 archivos), `tsc` sin diagnósticos. Verificado end-to-end con un cliente HTTP real contra Postgres y Redis reales: login, stream abierto, mutación por `POST /api/v1/categories` y recepción de `event: category.created` con el id, una sola vez.
+
+**L39.** Anatomía de filtros de Cajora confirmada con evidencia. La barra **no es una tarjeta**: `.toolbar { display:flex; gap:8px; margin-bottom:16px }`, sin borde, sin fondo, sin radio ni padding. El buscador es un input desnudo de 40 px con `background: var(--background)`, `font-size:14px`, radio `1rem`, ícono a 12 px y sin etiqueta visible. Los filtros son controles compactos de 36 px con `padding:6px 10px`. Los filtros que no entran van detrás de un botón "Filtros" con `SlidersHorizontal` que despliega un panel inline, más un contador de 18 px y un botón "Limpiar" que solo aparece con filtros activos. Las facetas múltiples usan chips de 34 px, no checkboxes.
+
+**L40.** Nuestras nueve pantallas con listado hacen lo contrario: envuelven buscador y selects en una tarjeta con borde dentro de un marco que ya tiene borde, usan columnas fijas por pantalla, controles de ~48 px derivados del padding, etiquetas visibles encima de cada campo y ningún botón de limpiar. El inventario directamente no tiene barra de filtros.
+
+**L41.** Dos defectos de las primitivas detectados al aplicarlas, corregidos en la raíz en vez de parcheados por pantalla:
+- `countActiveFilters` cuenta los booleanos solo cuando son `true`. Para un filtro de tres estados (Todos / Activos / Inactivos), un `false` es una selección real y desaparecía del contador y del botón Limpiar. La convención queda explícita: las pantallas pasan la presencia del filtro (`isActive !== undefined`), no el valor.
+- `FilterPanel` devolvía `null` al estar cerrado, así que el `aria-controls` del botón apuntaba a un id inexistente. Ahora el contenedor siempre está en el DOM y se oculta con `hidden`, con `.panel[hidden] { display: none }` para ganarle al `display: flex`.

@@ -23,6 +23,7 @@ export interface UsersQueryState {
   setSearch(value: string): void;
   setRole(value: Role | undefined): void;
   setPage(value: number): void;
+  resetFilters(): void;
   refresh(): void;
 }
 
@@ -98,6 +99,12 @@ export function useUsersQuery(): UsersQueryState {
 
   const setPage = useCallback((value: number) => setPageValue(value), []);
 
+  const resetFilters = useCallback(() => {
+    setSearchValue("");
+    setRoleFilter(undefined);
+    setPageValue(1);
+  }, []);
+
   const refresh = useCallback(() => setReloadToken((token) => token + 1), []);
 
   return {
@@ -113,6 +120,7 @@ export function useUsersQuery(): UsersQueryState {
     setSearch,
     setRole,
     setPage,
+    resetFilters,
     refresh,
   };
 }

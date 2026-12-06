@@ -23,6 +23,7 @@ export interface InvoicesQueryState {
   setSearch(value: string): void;
   setStatus(value: InvoiceStatus | undefined): void;
   setPage(value: number): void;
+  resetFilters(): void;
   refresh(): void;
 }
 
@@ -98,6 +99,12 @@ export function useInvoicesQuery(): InvoicesQueryState {
 
   const setPage = useCallback((value: number) => setPageValue(value), []);
 
+  const resetFilters = useCallback(() => {
+    setSearchValue("");
+    setStatusValue(undefined);
+    setPageValue(1);
+  }, []);
+
   const refresh = useCallback(() => setReloadToken((token) => token + 1), []);
 
   return {
@@ -113,6 +120,7 @@ export function useInvoicesQuery(): InvoicesQueryState {
     setSearch,
     setStatus,
     setPage,
+    resetFilters,
     refresh,
   };
 }

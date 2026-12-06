@@ -22,6 +22,7 @@ export interface SuppliersQueryState {
   isActive: boolean | undefined;
   setSearch(value: string): void;
   setIsActive(value: boolean | undefined): void;
+  resetFilters(): void;
   setPage(value: number): void;
   refresh(): void;
 }
@@ -96,6 +97,12 @@ export function useSuppliersQuery(): SuppliersQueryState {
     setPageValue(1);
   }, []);
 
+  const resetFilters = useCallback(() => {
+    setSearchValue("");
+    setIsActiveFilter(undefined);
+    setPageValue(1);
+  }, []);
+
   const setPage = useCallback((value: number) => setPageValue(value), []);
 
   const refresh = useCallback(() => setReloadToken((token) => token + 1), []);
@@ -112,6 +119,7 @@ export function useSuppliersQuery(): SuppliersQueryState {
     isActive,
     setSearch,
     setIsActive,
+    resetFilters,
     setPage,
     refresh,
   };

@@ -2,7 +2,7 @@
    reception and cancellation, and the slide-in order detail panel. */
 
 import { useState } from "react";
-import { Ban, Check, PackageCheck, Plus, Search } from "lucide-react";
+import { Ban, Check, PackageCheck, Plus } from "lucide-react";
 import { ApiError, purchasesApi } from "@/lib/api";
 import type { Purchase } from "@/lib/api";
 import {
@@ -10,13 +10,22 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
-  Input,
   PageTitle,
   Pagination,
   Select,
   useToast,
 } from "@/components/ui";
 import type { Column } from "@/components/ui";
+import {
+  ClearFiltersButton,
+  FILTER_PANEL_ID,
+  FilterBar,
+  FilterButton,
+  FilterField,
+  FilterPanel,
+  SearchField,
+  countActiveFilters,
+} from "@/components/filters";
 import { PurchaseModal } from "@/components/purchases/PurchaseModal";
 import { ReceivePurchaseModal } from "@/components/purchases/ReceivePurchaseModal";
 import { PurchasePanel } from "@/components/purchases/PurchasePanel";
@@ -58,6 +67,7 @@ export function Purchases() {
     setSearch,
     setStatus,
     setPage,
+    resetFilters,
     refresh,
   } = usePurchasesQuery();
   const toast = useToast();
@@ -69,6 +79,9 @@ export function Purchases() {
   const [detailTarget, setDetailTarget] = useState<Purchase | null>(null);
   const [approving, setApproving] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const activeFilters = countActiveFilters(status !== "");
 
   async function confirmApprove() {
     if (!approveTarget) return;
@@ -224,23 +237,38 @@ export function Purchases() {
         }
       />
 
-      <div className={styles.toolbar}>
-        <Input
-          label="Buscar"
-          type="search"
-          icon={Search}
-          autoComplete="off"
-          placeholder="Buscar por número de orden o proveedor…"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <Select
-          label="Estado"
-          options={PURCHASE_STATUS_OPTIONS}
-          value={status}
-          onChange={(value) => setStatus(toPurchaseStatusFilter(value))}
-        />
-      </div>
+      <FilterBar
+        search={
+          <SearchField
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por número de orden o proveedor…"
+            label="Buscar orden de compra"
+          />
+        }
+        actions={
+          <>
+            <FilterButton
+              open={filtersOpen}
+              count={activeFilters}
+              onToggle={() => setFiltersOpen((open) => !open)}
+            />
+            {activeFilters > 0 ? <ClearFiltersButton onClick={resetFilters} /> : null}
+          </>
+        }
+      />
+
+      <FilterPanel open={filtersOpen} id={FILTER_PANEL_ID}>
+        <FilterField label="Estado" htmlFor="purchases-filter-status" minWidth="190px">
+          <Select
+            id="purchases-filter-status"
+            size="compact"
+            options={PURCHASE_STATUS_OPTIONS}
+            value={status}
+            onChange={(value) => setStatus(toPurchaseStatusFilter(value))}
+          />
+        </FilterField>
+      </FilterPanel>
 
       <DataTable<Purchase>
         columns={columns}

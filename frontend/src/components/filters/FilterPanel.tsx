@@ -1,4 +1,4 @@
-/* Inline filter disclosure: a wrapping row of compact fields that renders nothing while closed. */
+/* Inline filter disclosure: a wrapping row of compact fields, always present for aria-controls. */
 
 import type { JSX, ReactNode } from "react";
 import styles from "./FilterPanel.module.css";
@@ -11,11 +11,9 @@ export interface FilterPanelProps {
   id?: string;
 }
 
-export function FilterPanel({ open, children, id = FILTER_PANEL_ID }: FilterPanelProps): JSX.Element | null {
-  if (!open) return null;
-
+export function FilterPanel({ open, children, id = FILTER_PANEL_ID }: FilterPanelProps): JSX.Element {
   return (
-    <div id={id} role="group" className={styles.panel}>
+    <div id={id} role="group" className={styles.panel} hidden={!open}>
       {children}
     </div>
   );

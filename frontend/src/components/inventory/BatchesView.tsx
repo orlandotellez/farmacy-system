@@ -1,11 +1,13 @@
 /* Batch view: paginated lot listing whose scope decides the endpoint, the empty
-   copy and whether expiry is the leading concern, plus the row detail panel. */
+   copy and whether expiry is the leading concern, plus the search bar and the
+   row detail panel. */
 
 import { useState } from "react";
 import { CalendarClock, Package, PackageX } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Badge, DataTable, Pagination } from "@/components/ui";
 import type { Column } from "@/components/ui";
+import { FilterBar, SearchField } from "@/components/filters";
 import type { Batch } from "@/lib/api";
 import { formatCurrency, formatDate, formatNumber } from "@/lib/utils/format";
 import { BatchPanel } from "./BatchPanel";
@@ -90,13 +92,24 @@ export interface BatchesViewProps {
 }
 
 export function BatchesView({ scope, reloadToken }: BatchesViewProps) {
-  const { items, loading, error, page, limit, total, totalPages, setPage, refresh } =
+  const { items, loading, error, page, limit, total, totalPages, search, setSearch, setPage, refresh } =
     useBatchesQuery(scope, reloadToken);
   const [selected, setSelected] = useState<Batch | null>(null);
   const copy = SCOPE_COPY[scope];
 
   return (
     <>
+      <FilterBar
+        search={
+          <SearchField
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar lote, medicamento o proveedor…"
+            label="Buscar lote"
+          />
+        }
+      />
+
       <DataTable<Batch>
         columns={COLUMNS}
         rows={items}

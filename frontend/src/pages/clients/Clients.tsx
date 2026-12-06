@@ -1,8 +1,8 @@
-/* Clients screen: search toolbar, paginated table whose rows open the client
+/* Clients screen: borderless search bar, paginated table whose rows open the client
    detail panel, the client dialog and the purchase history panel. */
 
 import { useState } from "react";
-import { History, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
+import { History, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { ApiError, clientsApi } from "@/lib/api";
 import type { Client } from "@/lib/api";
 import {
@@ -10,12 +10,12 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
-  Input,
   PageTitle,
   Pagination,
   useToast,
 } from "@/components/ui";
 import type { Column } from "@/components/ui";
+import { FilterBar, SearchField } from "@/components/filters";
 import { ClientModal } from "@/components/clients/ClientModal";
 import { ClientHistoryPanel } from "@/components/clients/ClientHistoryPanel";
 import { ClientPanel } from "@/components/clients/ClientPanel";
@@ -209,19 +209,15 @@ export function Clients() {
         }
       />
 
-      <div className={styles.toolbar}>
-        <div className={styles.searchSlot}>
-          <Input
-            label="Buscar"
-            type="search"
-            icon={Search}
-            autoComplete="off"
-            placeholder="Buscar por nombre, documento o teléfono…"
+      <FilterBar
+        search={
+          <SearchField
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={setSearch}
+            placeholder="Buscar por nombre, documento o teléfono…"
           />
-        </div>
-      </div>
+        }
+      />
 
       <DataTable<Client>
         columns={columns}

@@ -1,22 +1,5 @@
-/* Clients screen layout: search toolbar card and table cell typography using
-   Cajora geometry from the shared tokens. */
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-}
-
-.searchSlot {
-  flex: 1 1 320px;
-  min-width: 0;
-}
+/* Clients screen layout: table cell typography using Cajora geometry from the shared
+   tokens. */
 
 .clientCell {
   display: flex;

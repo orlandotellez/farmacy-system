@@ -24,6 +24,7 @@ export interface MedicinesQueryState {
   setSearch(value: string): void;
   setActive(value: boolean | undefined): void;
   setRequiresPrescription(value: boolean | undefined): void;
+  resetFilters(): void;
   setPage(value: number): void;
   refresh(): void;
 }
@@ -105,6 +106,13 @@ export function useMedicinesQuery(): MedicinesQueryState {
     setPageValue(1);
   }, []);
 
+  const resetFilters = useCallback(() => {
+    setSearchValue("");
+    setActiveFilter(undefined);
+    setRequiresPrescriptionFilter(undefined);
+    setPageValue(1);
+  }, []);
+
   const setPage = useCallback((value: number) => setPageValue(value), []);
 
   const refresh = useCallback(() => setReloadToken((token) => token + 1), []);
@@ -123,6 +131,7 @@ export function useMedicinesQuery(): MedicinesQueryState {
     setSearch,
     setActive,
     setRequiresPrescription,
+    resetFilters,
     setPage,
     refresh,
   };

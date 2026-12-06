@@ -1,17 +1,5 @@
-/* Invoices screen layout: filter toolbar card and the table cell typography for
-   numbers, amounts and row actions. */
-
-.toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px;
-  gap: var(--space-3);
-  align-items: end;
-  margin-bottom: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-}
+/* Invoices screen layout: the table cell typography for numbers, amounts and
+   row actions plus the pagination slot inside the table footer. */
 
 .number {
   color: var(--foreground);
@@ -53,10 +41,4 @@
 
 .paginationSlot {
   width: 100%;
-}
-
-@media (max-width: 720px) {
-  .toolbar {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

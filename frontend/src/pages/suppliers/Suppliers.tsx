@@ -1,8 +1,8 @@
-/* Suppliers catalogue screen: search and state toolbar, paginated table tied to
-   the suppliers query hook, plus the create/edit dialog and delete confirmation. */
+/* Suppliers catalogue screen: borderless filter bar with the state select behind an
+   inline disclosure panel, paginated table, create/edit dialog and delete confirmation. */
 
 import { useState } from "react";
-import { Pencil, Plus, Search, Trash2, Truck } from "lucide-react";
+import { Pencil, Plus, Trash2, Truck } from "lucide-react";
 import { ApiError, suppliersApi } from "@/lib/api";
 import type { Supplier } from "@/lib/api";
 import {
@@ -10,13 +10,22 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
-  Input,
   PageTitle,
   Pagination,
   Select,
   useToast,
 } from "@/components/ui";
 import type { Column, SelectOption } from "@/components/ui";
+import {
+  ClearFiltersButton,
+  FILTER_PANEL_ID,
+  FilterBar,
+  FilterButton,
+  FilterField,
+  FilterPanel,
+  SearchField,
+  countActiveFilters,
+} from "@/components/filters";
 import { SupplierModal } from "@/components/suppliers/SupplierModal";
 import { SupplierPanel } from "@/components/suppliers/SupplierPanel";
 import { useSuppliersQuery } from "@/components/suppliers/useSuppliersQuery";
@@ -58,16 +67,20 @@ export function Suppliers() {
     isActive,
     setSearch,
     setIsActive,
+    resetFilters,
     setPage,
     refresh,
   } = useSuppliersQuery();
   const toast = useToast();
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Supplier | null>(null);
   const [selected, setSelected] = useState<Supplier | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Supplier | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  const filterCount = countActiveFilters(isActive !== undefined);
 
   function openCreate() {
     setSelected(null);
@@ -200,23 +213,37 @@ export function Suppliers() {
         }
       />
 
-      <div className={styles.toolbar}>
-        <Input
-          label="Buscar"
-          type="search"
-          icon={Search}
-          autoComplete="off"
-          placeholder="Buscar por nombre, empresa o contacto…"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <Select
-          label="Estado"
-          options={STATUS_OPTIONS}
-          value={fromBooleanFilter(isActive)}
-          onChange={(value) => setIsActive(toBooleanFilter(value))}
-        />
-      </div>
+      <FilterBar
+        search={
+          <SearchField
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar por nombre, empresa o contacto…"
+          />
+        }
+        actions={
+          <>
+            <FilterButton
+              open={filtersOpen}
+              onToggle={() => setFiltersOpen((open) => !open)}
+              count={filterCount}
+            />
+            {filterCount > 0 ? <ClearFiltersButton onClick={resetFilters} /> : null}
+          </>
+        }
+      />
+
+      <FilterPanel open={filtersOpen} id={FILTER_PANEL_ID}>
+        <FilterField label="Estado" htmlFor="suppliers-filter-active" minWidth="180px">
+          <Select
+            id="suppliers-filter-active"
+            size="compact"
+            options={STATUS_OPTIONS}
+            value={fromBooleanFilter(isActive)}
+            onChange={(value) => setIsActive(toBooleanFilter(value))}
+          />
+        </FilterField>
+      </FilterPanel>
 
       <DataTable<Supplier>
         columns={columns}

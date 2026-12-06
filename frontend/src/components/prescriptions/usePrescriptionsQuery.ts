@@ -23,6 +23,7 @@ export interface PrescriptionsQueryState {
   setSearch(value: string): void;
   setStatus(value: PrescriptionStatus | undefined): void;
   setPage(value: number): void;
+  resetFilters(): void;
   refresh(): void;
 }
 
@@ -98,6 +99,12 @@ export function usePrescriptionsQuery(): PrescriptionsQueryState {
 
   const setPage = useCallback((value: number) => setPageValue(value), []);
 
+  const resetFilters = useCallback(() => {
+    setSearchValue("");
+    setStatusFilter(undefined);
+    setPageValue(1);
+  }, []);
+
   const refresh = useCallback(() => setReloadToken((token) => token + 1), []);
 
   return {
@@ -113,6 +120,7 @@ export function usePrescriptionsQuery(): PrescriptionsQueryState {
     setSearch,
     setStatus,
     setPage,
+    resetFilters,
     refresh,
   };
 }

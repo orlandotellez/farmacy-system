@@ -1,17 +1,5 @@
-/* Suppliers screen layout: search and state toolbar card plus table cell
-   typography with Cajora geometry taken from the shared tokens. */
-
-.toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px;
-  gap: var(--space-3);
-  align-items: end;
-  margin-bottom: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-}
+/* Suppliers screen layout: table cell typography with Cajora geometry taken from the
+   shared tokens. */
 
 .stack {
   display: flex;
@@ -69,10 +57,4 @@
 
 .paginationSlot {
   width: 100%;
-}
-
-@media (max-width: 860px) {
-  .toolbar {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
