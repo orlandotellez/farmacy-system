@@ -14,3 +14,5 @@ export * from "./purchases";
 export * from "./inventory";
 export * from "./invoices";
 export * from "./reports";
+export * from "./users";
+export * from "./printers";

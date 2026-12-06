@@ -740,3 +740,175 @@ export interface FinancialReport {
   by_laboratory: LaboratoryFinancial[];
   cash_flow: CashFlowItem[];
 }
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  email_verified: boolean;
+  role: Role;
+  phone?: string | null;
+  image?: string | null;
+  store_id?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UserPayload {
+  name: string;
+  email: string;
+  password: string;
+  role?: Role;
+  phone?: string;
+}
+
+export interface UserUpdatePayload {
+  name?: string;
+  email?: string;
+  role?: Role;
+  phone?: string | null;
+}
+
+export type UserQuery = PaginationQuery & {
+  role?: Role;
+};
+
+export type PrinterConnection = "net" | "usb" | "bluetooth";
+
+export type PrinterProfile = "escpos" | "star_line";
+
+export type PrinterStatus = "unknown" | "online" | "offline" | "error" | "out_of_paper";
+
+export type PrinterRole = "receipt" | "kitchen" | "both";
+
+export type PrinterCutType = "full" | "partial";
+
+export type PaperWidth = 58 | 80;
+
+export type PrinterCodepage = "CP850" | "CP858" | "CP1252" | "ISO-8859-1";
+
+export interface Printer {
+  id: string;
+  store_id: string;
+  name: string;
+  connection_type: PrinterConnection;
+  address: string;
+  port: number | null;
+  paper_width: number;
+  profile: PrinterProfile;
+  codepage: string;
+  auto_cut: boolean;
+  cut_type: PrinterCutType | null;
+  open_cash_drawer: boolean;
+  default_copies: number;
+  role: PrinterRole;
+  is_default: boolean;
+  is_active: boolean;
+  last_status: PrinterStatus;
+  last_seen_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PrinterList {
+  printers: Printer[];
+}
+
+export type PrinterPayload = {
+  name: string;
+  role: PrinterRole;
+  paper_width: PaperWidth;
+  profile?: PrinterProfile;
+  codepage?: PrinterCodepage;
+  auto_cut?: boolean;
+  cut_type?: PrinterCutType | null;
+  open_cash_drawer?: boolean;
+  default_copies?: number;
+  is_default?: boolean;
+  is_active?: boolean;
+} & (
+  | { connection_type: "net"; address: string; port: number }
+  | { connection_type: "usb"; address: string; port?: null }
+  | { connection_type: "bluetooth"; address: string; port?: null }
+);
+
+export type PrinterUpdatePayload = Partial<{
+  name: string;
+  connection_type: PrinterConnection;
+  address: string;
+  port: number | null;
+  paper_width: PaperWidth;
+  profile: PrinterProfile;
+  codepage: PrinterCodepage;
+  auto_cut: boolean;
+  cut_type: PrinterCutType | null;
+  open_cash_drawer: boolean;
+  default_copies: number;
+  role: PrinterRole;
+  is_default: boolean;
+  is_active: boolean;
+}>;
+
+export type PrinterSetDefaultPayload = {
+  role: PrinterRole;
+};
+
+export type PrinterTestPayload = {
+  copies?: number;
+};
+
+export type PrinterReceiptPayload = {
+  sale_id: string;
+  copies?: number;
+  currency?: string;
+};
+
+export type PrinterSendTcpPayload = {
+  ticket_base64: string;
+  address: string;
+  port: number;
+};
+
+export interface PrinterTarget {
+  id: string;
+  name: string;
+  address: string;
+  port: number;
+  paper_width: number;
+  profile: PrinterProfile;
+  codepage: string;
+}
+
+export interface PrinterTcpResult {
+  success: boolean;
+  bytes_sent: number;
+  duration_ms: number;
+  error?: string;
+}
+
+export interface PrinterTestResult extends MessageResponse {
+  success: boolean;
+  ticket_base64: string;
+  ticket_bytes: number;
+  printer: PrinterTarget;
+}
+
+export interface PrinterProbeResult extends MessageResponse {
+  success: boolean;
+  ticket_base64: string;
+  ticket_bytes: number;
+  printer: PrinterTarget;
+  indices_tested: number[];
+  hint: string;
+}
+
+export interface PrinterReceiptResult extends MessageResponse {
+  success: boolean;
+  job_id: string;
+  ticket_base64: string;
+  ticket_bytes: number;
+  send_result: PrinterTcpResult;
+  printer: PrinterTarget;
+}
+
+export type PrinterSendTcpResult = MessageResponse & PrinterTcpResult;
