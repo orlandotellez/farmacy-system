@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background: color-mix(in srgb, var(--foreground) 45%, transparent);
+  background: var(--scrim);
   backdrop-filter: blur(2px);
   animation: fadeIn var(--transition-base);
 }

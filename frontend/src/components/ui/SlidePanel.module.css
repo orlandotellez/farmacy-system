@@ -3,7 +3,7 @@
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  background: color-mix(in srgb, var(--foreground) 45%, transparent);
+  background: var(--scrim);
   backdrop-filter: blur(2px);
   z-index: var(--z-dialog);
   animation: fadeIn 180ms ease;

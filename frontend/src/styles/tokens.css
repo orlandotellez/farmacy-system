@@ -97,6 +97,8 @@
   --transition-fast: 120ms ease;
   --transition-base: 180ms ease;
 
+  --scrim: rgb(8 15 22 / 0.45);
+
   --z-overlay: 40;
   --z-dialog: 50;
   --z-toast: 60;
@@ -163,4 +165,6 @@
   --shadow-lg: 0 28px 48px -32px rgb(0 0 0 / 0.8);
   --shadow-shell: 0 24px 48px -34px rgb(0 0 0 / 0.75);
   --shadow-popover: 0 24px 48px -20px rgb(0 0 0 / 0.7);
+
+  --scrim: rgb(0 0 0 / 0.62);
 }
