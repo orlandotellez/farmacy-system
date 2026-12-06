@@ -73,6 +73,27 @@
   padding-right: 2.75rem;
 }
 
+.compact {
+  height: 36px;
+  border-radius: var(--radius-lg);
+  background: var(--background);
+}
+
+.compact .input {
+  height: 100%;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.compact.hasIcon .input {
+  padding-left: 2rem;
+}
+
+.compact.hasTrailing .input {
+  padding-right: 2rem;
+}
+
 .icon {
   position: absolute;
   left: 0.85rem;

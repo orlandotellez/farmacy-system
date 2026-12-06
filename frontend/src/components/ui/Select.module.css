@@ -52,6 +52,15 @@
   opacity: 0.6;
 }
 
+.compact {
+  height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  font-size: 13px;
+  font-weight: 500;
+}
+
 .triggerError {
   border-color: var(--destructive);
 }

@@ -23,6 +23,7 @@ export interface SelectProps {
   id?: string;
   name?: string;
   searchable?: boolean;
+  size?: "md" | "compact";
 }
 
 const OPEN_KEYS = ["ArrowDown", "ArrowUp", "Enter", " ", "Home", "End"];
@@ -39,6 +40,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     id,
     name,
     searchable = false,
+    size = "md",
   },
   ref,
 ) {
@@ -203,7 +205,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           aria-activedescendant={activeDescendant}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={cx(styles.trigger, error && styles.triggerError)}
+          className={cx(styles.trigger, size === "compact" && styles.compact, error && styles.triggerError)}
           disabled={disabled}
           onClick={() => (open ? closeListbox() : openListbox())}
           onKeyDown={handleKeyDown}

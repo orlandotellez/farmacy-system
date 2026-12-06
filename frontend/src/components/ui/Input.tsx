@@ -1,4 +1,4 @@
-/* Labeled text input with optional leading icon, trailing slot and inline validation message. */
+/* Labeled text input with optional leading icon, trailing slot, compact size and inline validation message. */
 
 import { forwardRef, useId } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
@@ -6,16 +6,17 @@ import type { LucideIcon } from "lucide-react";
 import { cx } from "@/lib/utils/cx";
 import styles from "./Input.module.css";
 
-export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
   label?: string;
   error?: string;
   hint?: string;
   icon?: LucideIcon;
   trailing?: ReactNode;
+  size?: "md" | "compact";
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, error, hint, icon: Icon, trailing, className, id, ...rest },
+  { label, error, hint, icon: Icon, trailing, size = "md", className, id, ...rest },
   ref,
 ) {
   const generatedId = useId();
@@ -31,7 +32,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           {label}
         </label>
       ) : null}
-      <div className={cx(styles.control, error && styles.controlError, Icon && styles.hasIcon, Boolean(trailing) && styles.hasTrailing)}>
+      <div className={cx(styles.control, size === "compact" && styles.compact, error && styles.controlError, Icon && styles.hasIcon, Boolean(trailing) && styles.hasTrailing)}>
         {Icon ? <Icon className={styles.icon} size={16} aria-hidden="true" /> : null}
         <input
           {...rest}
