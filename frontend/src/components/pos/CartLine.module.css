@@ -1,0 +1,142 @@
+/* Cart line grid: identity on the left, stepper, line total and remove action
+   aligned to the right with Cajora's 1px dividers instead of shadows. */
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.line:first-child {
+  border-top: none;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--foreground);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.unit {
+  font-variant-numeric: tabular-nums;
+}
+
+.separator {
+  opacity: 0.6;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.stepper > div {
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.step:hover:not(:disabled) {
+  background: var(--secondary);
+  border-color: var(--border-strong);
+}
+
+.step:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.step:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.quantity {
+  padding: 6px 4px;
+  text-align: center;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper input::-webkit-outer-spin-button,
+.stepper input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.total {
+  min-width: 80px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--foreground);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.remove {
+  color: var(--muted-foreground);
+}
+
+.remove:hover:not(:disabled) {
+  color: var(--destructive);
+  background: var(--secondary);
+}
+
+@media (max-width: 640px) {
+  .line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-2);
+  }
+
+  .total {
+    grid-column: 1;
+    text-align: left;
+  }
+
+  .remove {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
