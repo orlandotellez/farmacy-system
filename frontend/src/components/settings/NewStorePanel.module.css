@@ -1,0 +1,16 @@
+/* New branch form layout: a single column of fields with its inline error under the last one. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--secondary);
+  color: var(--destructive);
+  font-size: var(--text-sm);
+}

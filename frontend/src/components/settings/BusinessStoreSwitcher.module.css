@@ -1,0 +1,182 @@
+/* Branch switcher of the Ajustes header: the header-sized trigger with business and active branch,
+   plus the popover that hosts the branch list on top of the shell selector item styles. */
+
+.wrapper {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.trigger,
+.staticTrigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--foreground);
+  font-family: inherit;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.trigger {
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.staticTrigger {
+  border-color: transparent;
+}
+
+.trigger:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.trigger:focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px var(--rx-soft);
+}
+
+.trigger[aria-expanded="true"] {
+  border-color: var(--ring);
+}
+
+.trigger:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.iconTile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 220px;
+}
+
+.business {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.branchRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.branchKind {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--muted-foreground);
+  transition: transform var(--transition-fast);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(320px, 92vw);
+  min-width: 260px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-popover);
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 4px;
+  padding: 8px;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--accent-foreground);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.add:hover,
+.add:focus-visible {
+  outline: none;
+  background: var(--accent);
+}
+
+.error {
+  margin: 4px 2px 2px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  background: var(--secondary);
+  color: var(--destructive);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 640px) {
+  .text {
+    max-width: 100%;
+  }
+
+  .popover {
+    right: auto;
+    left: 0;
+  }
+}
