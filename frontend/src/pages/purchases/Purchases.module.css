@@ -1,0 +1,67 @@
+/* Purchases screen layout: filter toolbar card, order cell typography and the
+   action row that holds the lifecycle buttons. */
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: var(--space-3);
+  align-items: end;
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.orderCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.orderNumber {
+  font-weight: 600;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.orderMeta {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.mutedValue {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.numeric {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.actionSlot {
+  display: inline-flex;
+}
+
+.cancelIcon {
+  color: var(--destructive);
+}
+
+.paginationSlot {
+  width: 100%;
+}
+
+@media (max-width: 860px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,62 @@
+/* Invoices screen layout: filter toolbar card and the table cell typography for
+   numbers, amounts and row actions. */
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: var(--space-3);
+  align-items: end;
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.number {
+  color: var(--foreground);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.clientName {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.mutedValue {
+  color: var(--muted-foreground);
+}
+
+.amount {
+  color: var(--foreground);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.date {
+  color: var(--secondary-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.cancelIcon {
+  color: var(--destructive);
+}
+
+.paginationSlot {
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

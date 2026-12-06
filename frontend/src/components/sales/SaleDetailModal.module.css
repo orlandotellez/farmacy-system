@@ -1,0 +1,132 @@
+/* Sale detail dialog layout: metadata grid, line item table and the receipt
+   totals block with cancellation notes. */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--secondary);
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.detailLabel {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.detailValue {
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.itemName {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary-foreground);
+}
+
+.lineTotal {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  padding-top: var(--space-1);
+}
+
+.footerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.footerValue {
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.footerTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.footerTotalValue {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.cancellation {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--destructive) 32%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--destructive) 8%, transparent);
+}
+
+.cancellationTitle {
+  color: var(--destructive);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.cancellationMeta {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.cancellationReason {
+  color: var(--foreground);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 640px) {
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
