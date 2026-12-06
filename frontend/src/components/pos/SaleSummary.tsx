@@ -1,11 +1,10 @@
-/* Checkout column for the point of sale: client and prescription selection,
-   payment capture, totals and the sale submission. */
+/* Checkout column for the point of sale: totals with the large total as the
+   anchor, payment capture and the primary action pinned to the panel bottom. */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
 import { ApiError, clientsApi, prescriptionsApi, salesApi } from "@/lib/api";
 import type { Client, PaymentMethod, Prescription, Sale, SaleItemPayload } from "@/lib/api";
-import { Badge, Button, Input, Select, useToast } from "@/components/ui";
+import { Button, Input, Select, useToast } from "@/components/ui";
 import type { SelectOption } from "@/components/ui";
 import { cx } from "@/lib/utils/cx";
 import { formatCurrency } from "@/lib/utils/format";
@@ -81,7 +80,6 @@ export function SaleSummary({
   prescriptionId,
   onPrescriptionChange,
   onSubmitted,
-  onDismissResult,
   lastSale,
 }: SaleSummaryProps) {
   const toast = useToast();
@@ -245,10 +243,19 @@ export function SaleSummary({
 
   return (
     <section className={styles.summary} aria-label="Cobro de la venta">
-      <header className={styles.header}>
-        <h2 className={styles.heading}>Cobro</h2>
-        {requiresPrescription ? <Badge tone="rx">Receta</Badge> : null}
-      </header>
+      <div className={styles.totals}>
+        <div className={styles.row}>
+          <span>Subtotal</span>
+          <span className={styles.rowValue}>{formatCurrency(cart.subtotal)}</span>
+        </div>
+      </div>
+
+      <div className={styles.divider} aria-hidden="true" />
+
+      <div className={styles.total}>
+        <span className={styles.totalLabel}>Total</span>
+        <span className={styles.totalValue}>{formatCurrency(cart.total)}</span>
+      </div>
 
       <div className={styles.fields}>
         <Select
@@ -262,6 +269,12 @@ export function SaleSummary({
           error={clientsError ?? undefined}
         />
 
+        {clientsError ? (
+          <Button variant="ghost" size="sm" onClick={() => setClientsReload((token) => token + 1)}>
+            Reintentar clientes
+          </Button>
+        ) : null}
+
         {requiresPrescription ? (
           <Select
             label="Receta"
@@ -273,36 +286,17 @@ export function SaleSummary({
             error={prescriptionsError ?? undefined}
           />
         ) : null}
-      </div>
 
-      {clientsError ? (
-        <Button variant="ghost" size="sm" onClick={() => setClientsReload((token) => token + 1)}>
-          Reintentar clientes
-        </Button>
-      ) : null}
+        {prescriptionsError ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setPrescriptionsReload((token) => token + 1)}
+          >
+            Reintentar recetas
+          </Button>
+        ) : null}
 
-      {prescriptionsError ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setPrescriptionsReload((token) => token + 1)}
-        >
-          Reintentar recetas
-        </Button>
-      ) : null}
-
-      <div className={styles.totals}>
-        <div className={styles.row}>
-          <span>Subtotal</span>
-          <span className={styles.rowValue}>{formatCurrency(cart.subtotal)}</span>
-        </div>
-        <div className={styles.totalRow}>
-          <span className={styles.totalLabel}>Total</span>
-          <span className={styles.totalValue}>{formatCurrency(cart.total)}</span>
-        </div>
-      </div>
-
-      <div className={styles.fields}>
         <Select
           label="Método de pago"
           value={paymentMethod}
@@ -332,17 +326,13 @@ export function SaleSummary({
         ) : null}
       </div>
 
-      {!lastSale && reason ? (
-        <p className={styles.reason} role="status">
-          {reason}
-        </p>
-      ) : null}
+      <div className={styles.actions}>
+        {!lastSale && reason ? (
+          <p className={styles.reason} role="status">
+            {reason}
+          </p>
+        ) : null}
 
-      {lastSale ? (
-        <Button variant="secondary" size="lg" fullWidth icon={RotateCcw} onClick={onDismissResult}>
-          Nueva venta
-        </Button>
-      ) : (
         <Button
           variant="primary"
           size="lg"
@@ -353,7 +343,7 @@ export function SaleSummary({
         >
           Cobrar {formatCurrency(cart.total)}
         </Button>
-      )}
+      </div>
     </section>
   );
 }

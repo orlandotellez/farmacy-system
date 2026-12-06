@@ -1,5 +1,5 @@
-/* Cart line grid: identity on the left, stepper, line total and remove action
-   aligned to the right with Cajora's 1px dividers instead of shadows. */
+/* Cart line row: identity on the left, stepper, line total and remove action
+   separated by a single hairline. */
 
 .line {
   display: grid;
@@ -7,11 +7,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: 10px 0;
-  border-top: 1px solid var(--border);
-}
-
-.line:first-child {
-  border-top: none;
+  border-bottom: 1px solid var(--border);
 }
 
 .info {
@@ -67,20 +63,18 @@
   width: 32px;
   height: 32px;
   padding: 0;
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--radius-lg);
-  background: var(--card);
+  background: transparent;
   color: var(--foreground);
   cursor: pointer;
   transition:
     background var(--transition-fast),
-    border-color var(--transition-fast),
     opacity var(--transition-fast);
 }
 
 .step:hover:not(:disabled) {
   background: var(--secondary);
-  border-color: var(--border-strong);
 }
 
 .step:focus-visible {

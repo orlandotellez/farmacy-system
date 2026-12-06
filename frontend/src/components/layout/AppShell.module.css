@@ -141,7 +141,8 @@
   flex-direction: column;
   flex: 1;
   min-width: 0;
-  min-height: calc(100dvh - 24px);
+  min-height: 0;
+  height: calc(100dvh - 24px);
   margin: 12px 12px 12px calc(var(--shell-sidebar-width) + var(--shell-gutter));
   background: var(--background);
   border: 1px solid var(--border);
@@ -152,8 +153,10 @@
 
 .content {
   flex: 1;
-  padding: var(--shell-pad-y) var(--shell-pad-x);
+  min-height: 0;
   min-width: 0;
+  overflow: auto;
+  padding: var(--shell-pad-y) var(--shell-pad-x);
 }
 
 .topbar {
@@ -216,11 +219,11 @@
   }
 
   .main {
+    height: 100dvh;
     margin: 0;
     border: none;
     border-radius: 0;
     box-shadow: none;
-    min-height: 100dvh;
   }
 
   .topbar {

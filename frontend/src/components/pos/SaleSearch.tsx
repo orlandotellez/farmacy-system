@@ -3,10 +3,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { Barcode, PackageSearch, ScanLine } from "lucide-react";
+import { Barcode } from "lucide-react";
 import { ApiError, medicinesApi } from "@/lib/api";
 import type { Medicine } from "@/lib/api";
-import { Badge, EmptyState, ErrorState, Input, Skeleton } from "@/components/ui";
+import { Badge, ErrorState, Input, Skeleton } from "@/components/ui";
 import { formatCurrency, formatNumber } from "@/lib/utils/format";
 import styles from "./SaleSearch.module.css";
 
@@ -152,7 +152,6 @@ export function SaleSearch({ onAdd }: SaleSearchProps) {
         autoComplete="off"
         aria-label="Escanear o buscar un medicamento"
         placeholder="Escaneá o buscá un medicamento…"
-        hint="Enter agrega al carrito · Esc limpia la búsqueda"
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);
@@ -167,72 +166,64 @@ export function SaleSearch({ onAdd }: SaleSearchProps) {
         </p>
       ) : null}
 
-      <div className={styles.panel} aria-busy={loading}>
-        {loading ? (
-          <div className={styles.skeletonList}>
-            {Array.from({ length: 4 }, (_, index) => (
-              <div key={index} className={styles.skeletonRow}>
-                <Skeleton height="0.8rem" width="58%" />
-                <Skeleton height="0.7rem" width="34%" />
-              </div>
-            ))}
-          </div>
-        ) : error ? (
-          <ErrorState
-            title="No se pudo buscar en el catálogo"
-            message={error}
-            onRetry={() => setReloadToken((token) => token + 1)}
-          />
-        ) : !hasQuery ? (
-          <EmptyState
-            icon={ScanLine}
-            title="Escaneá el código de barras"
-            message="También podés escribir el nombre o el principio activo y presionar Enter."
-          />
-        ) : results.length === 0 ? (
-          <EmptyState
-            icon={PackageSearch}
-            title="Sin coincidencias"
-            message={`No encontramos medicamentos para “${debouncedQuery}”.`}
-          />
-        ) : (
-          <ul className={styles.list}>
-            {results.map((medicine) => {
-              const outOfStock = medicine.stock <= 0;
-              return (
-                <li key={medicine.id}>
-                  <button
-                    type="button"
-                    className={styles.result}
-                    disabled={outOfStock}
-                    onClick={() => commit(medicine)}
-                    aria-label={
-                      outOfStock
-                        ? `${medicine.commercial_name} sin stock, no se puede agregar`
-                        : `Agregar ${medicine.commercial_name} al carrito`
-                    }
-                  >
-                    <span className={styles.head}>
-                      <span className={styles.name}>{medicine.commercial_name}</span>
-                      <span className={styles.price}>{formatCurrency(medicine.sale_price)}</span>
-                    </span>
-                    <span className={styles.foot}>
-                      <span className={styles.meta}>{describe(medicine)}</span>
-                      <span className={styles.tags}>
-                        {medicine.requires_prescription ? <Badge tone="rx">Rx</Badge> : null}
-                        {medicine.is_controlled ? <Badge tone="warning">Controlado</Badge> : null}
-                        <span className={styles.stock}>
-                          {outOfStock ? "Sin stock" : `Stock ${formatNumber(medicine.stock)}`}
+      {hasQuery ? (
+        <div className={styles.panel} aria-busy={loading}>
+          {loading ? (
+            <div className={styles.skeletonList}>
+              {Array.from({ length: 4 }, (_, index) => (
+                <div key={index} className={styles.skeletonRow}>
+                  <Skeleton height="0.8rem" width="58%" />
+                  <Skeleton height="0.7rem" width="34%" />
+                </div>
+              ))}
+            </div>
+          ) : error ? (
+            <ErrorState
+              title="No se pudo buscar en el catálogo"
+              message={error}
+              onRetry={() => setReloadToken((token) => token + 1)}
+            />
+          ) : results.length === 0 ? (
+            <p className={styles.empty}>Sin coincidencias para “{debouncedQuery}”.</p>
+          ) : (
+            <ul className={styles.list}>
+              {results.map((medicine) => {
+                const outOfStock = medicine.stock <= 0;
+                return (
+                  <li key={medicine.id}>
+                    <button
+                      type="button"
+                      className={styles.result}
+                      disabled={outOfStock}
+                      onClick={() => commit(medicine)}
+                      aria-label={
+                        outOfStock
+                          ? `${medicine.commercial_name} sin stock, no se puede agregar`
+                          : `Agregar ${medicine.commercial_name} al carrito`
+                      }
+                    >
+                      <span className={styles.head}>
+                        <span className={styles.name}>{medicine.commercial_name}</span>
+                        <span className={styles.price}>{formatCurrency(medicine.sale_price)}</span>
+                      </span>
+                      <span className={styles.foot}>
+                        <span className={styles.meta}>{describe(medicine)}</span>
+                        <span className={styles.tags}>
+                          {medicine.requires_prescription ? <Badge tone="rx">Rx</Badge> : null}
+                          {medicine.is_controlled ? <Badge tone="warning">Controlado</Badge> : null}
+                          <span className={styles.stock}>
+                            {outOfStock ? "Sin stock" : `Stock ${formatNumber(medicine.stock)}`}
+                          </span>
                         </span>
                       </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      ) : null}
     </section>
   );
 }
