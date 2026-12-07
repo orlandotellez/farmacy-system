@@ -6,6 +6,12 @@ import { generateTokens, verifyToken } from "../application/common/auth.token"
 import type { IAuthRepository } from "../domain/auth.interface"
 import type { IUserEntity, ISessionEntity, IVerificationEntity } from "../domain/auth.entities"
 import type { IEmailSender } from "@/modules/email/domain/email.types"
+import { makeMembership, makeStore, makeStoreAccess, mockBusinessRepository } from "@/modules/businesses/__tests__/helpers"
+import type { IBusinessRepository } from "@/modules/businesses/domain/businesses.interface"
+import {
+  STORE_ARCHIVED_CODE,
+  STORE_ARCHIVED_MESSAGE,
+} from "@/modules/businesses/domain/businesses.errors"
 
 vi.mock("@/config/env", () => ({
   env: {
@@ -76,8 +82,12 @@ function mockAuthRepository(overrides?: Partial<IAuthRepository>): IAuthReposito
   const base = {
     store: {
       findByName: vi.fn().mockResolvedValue(null),
-      create: vi.fn().mockResolvedValue({ id: "store-1", name: "Mi Farmacia" }),
+      findStoreInfo: vi.fn().mockResolvedValue({ id: "store-1", name: "Mi Farmacia" }),
       getStoreInfo: vi.fn().mockResolvedValue({ id: "store-1", name: "Mi Farmacia" }),
+      registerWithAdmin: vi.fn().mockResolvedValue({
+        store: { id: "store-1", name: "Mi Farmacia" },
+        user: makeUser({ role: "admin", store_id: "store-1" }),
+      }),
     },
     user: {
       findByEmail: vi.fn().mockResolvedValue(null),
@@ -125,12 +135,14 @@ function mockEmailSender(overrides?: Partial<IEmailSender>): IEmailSender {
 describe("AuthService", () => {
   let repo: IAuthRepository
   let emailSender: IEmailSender
+  let businesses: IBusinessRepository
   let service: ReturnType<typeof createAuthService>
 
   beforeEach(() => {
     repo = mockAuthRepository()
     emailSender = mockEmailSender()
-    service = createAuthService(repo, emailSender)
+    businesses = mockBusinessRepository()
+    service = createAuthService(repo, emailSender, businesses)
     vi.mocked(comparePassword).mockResolvedValue(true)
     vi.mocked(hashPassword).mockResolvedValue("hashed-password")
     vi.mocked(generateVerificationCode).mockReturnValue("123456")
@@ -150,7 +162,7 @@ describe("AuthService", () => {
       vi.mocked(repo.store.findByName).mockResolvedValue({ id: "store-1", name: "Mi Farmacia" })
 
       await expect(service.registerStore(payload)).rejects.toThrow(ConflictError)
-      expect(repo.store.create).not.toHaveBeenCalled()
+      expect(repo.store.registerWithAdmin).not.toHaveBeenCalled()
     })
 
     it("throws ConflictError when the email is already registered", async () => {
@@ -159,27 +171,28 @@ describe("AuthService", () => {
       await expect(service.registerStore(payload)).rejects.toThrow(ConflictError)
     })
 
-    it("creates store, admin user, account and session", async () => {
+    it("creates the business, primary store, admin user, membership and session", async () => {
       const result = await service.registerStore(payload)
 
-      expect(repo.store.create).toHaveBeenCalledWith({
-        name: "Mi Farmacia",
-        address: undefined,
-        phone: undefined,
+      expect(repo.store.registerWithAdmin).toHaveBeenCalledWith({
+        store_name: "Mi Farmacia",
+        store_address: undefined,
+        store_phone: undefined,
+        admin_name: "Ana",
+        admin_email: "ana@mail.com",
+        admin_password_hash: "hashed-password",
+        admin_email_verified: true,
       })
-      expect(repo.user.create).toHaveBeenCalledWith({
-        name: "Ana",
-        email: "ana@mail.com",
-        role: "admin",
-        email_verified: true,
-        store_id: "store-1",
-      })
-      expect(repo.account.create).toHaveBeenCalledWith(
-        expect.objectContaining({ provider_id: "credentials", password: "hashed-password" })
-      )
       expect(repo.session.create).toHaveBeenCalledWith(
         expect.objectContaining({ userId: "user-1", token: "refresh-token" })
       )
+      expect(generateTokens).toHaveBeenCalledWith({
+        userId: "user-1",
+        email: "ana@mail.com",
+        role: "admin",
+        storeId: "store-1",
+        storeName: "Mi Farmacia",
+      })
       expect(result.accessToken).toBe("access-token")
       expect(result.refreshToken).toBe("refresh-token")
     })
@@ -210,6 +223,12 @@ describe("AuthService", () => {
       expect(repo.verification.create).toHaveBeenCalledWith(
         expect.objectContaining({ identifier: "ana@mail.com", value: "123456" })
       )
+      expect(businesses.createMembership).toHaveBeenCalledWith({
+        user_id: "user-1",
+        store_id: "store-1",
+        role: "cajero",
+        is_default: false,
+      })
       expect(emailSender.send).toHaveBeenCalledTimes(1)
       const sentMessage = vi.mocked(emailSender.send).mock.calls[0]![0]
       expect(sentMessage.to).toBe("ana@mail.com")
@@ -293,6 +312,33 @@ describe("AuthService", () => {
       )
       expect(result.message).toBe("Login successfully")
     })
+
+    it("takes the active store and role from the default membership, not from the user row", async () => {
+      vi.mocked(repo.account.findCredentialsAccountByEmail).mockResolvedValue({
+        id: "account-1",
+        user_id: "user-1",
+        password: "hashed-password",
+      } as never)
+      vi.mocked(repo.user.findById).mockResolvedValue(
+        makeUser({ store_id: "store-own", role: "cajero" })
+      )
+      vi.mocked(businesses.findDefaultMembership).mockResolvedValue(
+        makeMembership({ store_id: "store-default", role: "farmaceutico" })
+      )
+      vi.mocked(businesses.findStoreInfo).mockResolvedValue({
+        id: "store-default",
+        name: "Sucursal Default",
+        business_id: "business-1",
+        is_primary: false,
+      })
+
+      const result = await service.login({ email: "ana@mail.com", password: "secret" })
+
+      expect(result.store.id).toBe("store-default")
+      expect(generateTokens).toHaveBeenCalledWith(
+        expect.objectContaining({ storeId: "store-default", storeName: "Sucursal Default", role: "farmaceutico" })
+      )
+    })
   })
 
   describe("logout", () => {
@@ -336,6 +382,117 @@ describe("AuthService", () => {
         expect.objectContaining({ userId: "user-1", token: "refresh-token" })
       )
       expect(result.accessToken).toBe("access-token")
+    })
+
+    it("keeps the store of the refresh token when the user still belongs to it", async () => {
+      vi.mocked(verifyToken).mockReturnValue({ userId: "user-1", storeId: "store-switched" })
+      vi.mocked(businesses.findStoreAccess).mockResolvedValue(
+        makeStoreAccess({ id: "store-switched", name: "Sucursal Norte", is_primary: false, role: "admin" })
+      )
+
+      const result = await service.refresh("refresh-token")
+
+      expect(businesses.findStoreAccess).toHaveBeenCalledWith("user-1", "store-switched")
+      expect(result.store.id).toBe("store-switched")
+      expect(generateTokens).toHaveBeenCalledWith(
+        expect.objectContaining({ storeId: "store-switched", role: "admin" })
+      )
+    })
+
+    it("rejects a refresh token that claims an archived store instead of falling back", async () => {
+      vi.mocked(generateTokens).mockClear()
+      vi.mocked(verifyToken).mockReturnValue({ userId: "user-1", storeId: "store-archived" })
+      vi.mocked(businesses.findStoreInfo).mockResolvedValue(
+        makeStore({
+          id: "store-archived",
+          name: "Sucursal Vieja",
+          is_primary: false,
+          deleted_at: new Date("2026-02-01T00:00:00Z"),
+        })
+      )
+
+      await expect(service.refresh("refresh-token")).rejects.toMatchObject({
+        statusCode: 403,
+        code: STORE_ARCHIVED_CODE,
+        message: STORE_ARCHIVED_MESSAGE,
+      })
+      expect(STORE_ARCHIVED_CODE).toBe("STORE_ARCHIVED")
+      expect(STORE_ARCHIVED_MESSAGE).toBe(
+        "Esta sucursal está archivada: no se puede vender, abrir caja ni editar. Su historial sigue disponible."
+      )
+      expect(businesses.findStoreInfo).toHaveBeenCalledWith("store-archived", {
+        includeArchived: true,
+      })
+      expect(generateTokens).not.toHaveBeenCalled()
+      expect(repo.session.delete).not.toHaveBeenCalled()
+      expect(repo.session.create).not.toHaveBeenCalled()
+    })
+
+    it("keeps returning tokens for a refresh token whose store is still live", async () => {
+      vi.mocked(verifyToken).mockReturnValue({ userId: "user-1", storeId: "store-live" })
+      vi.mocked(businesses.findStoreInfo).mockResolvedValue(
+        makeStore({ id: "store-live", name: "Sucursal Norte", is_primary: false })
+      )
+      vi.mocked(businesses.findStoreAccess).mockResolvedValue(
+        makeStoreAccess({ id: "store-live", name: "Sucursal Norte", is_primary: false, role: "admin" })
+      )
+
+      const result = await service.refresh("refresh-token")
+
+      expect(businesses.findStoreInfo).toHaveBeenCalledWith("store-live", {
+        includeArchived: true,
+      })
+      expect(result.message).toBe("Token refreshed successfully")
+      expect(result.store).toEqual({
+        id: "store-live",
+        name: "Sucursal Norte",
+        address: "Av. Principal 123",
+        phone: "5555-0101",
+      })
+      expect(result.accessToken).toBe("access-token")
+      expect(result.refreshToken).toBe("refresh-token")
+      expect(repo.session.create).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: "user-1", token: "refresh-token" })
+      )
+    })
+  })
+
+  describe("switchStore", () => {
+    it("rejects a store the user does not belong to", async () => {
+      vi.mocked(businesses.findStoreAccess).mockResolvedValue(null)
+
+      await expect(service.switchStore("user-1", "store-foreign")).rejects.toMatchObject({
+        statusCode: 403,
+        code: "STORE_ACCESS_DENIED",
+        message: "No tenés acceso a esa sucursal.",
+      })
+      expect(repo.session.create).not.toHaveBeenCalled()
+    })
+
+    it("reissues both tokens scoped to the new store", async () => {
+      vi.mocked(businesses.findStoreAccess).mockResolvedValue(
+        makeStoreAccess({ id: "store-2", name: "Sucursal Norte", is_primary: false, role: "cajero" })
+      )
+
+      const result = await service.switchStore("user-1", "store-2")
+
+      expect(generateTokens).toHaveBeenCalledWith({
+        userId: "user-1",
+        email: "ana@mail.com",
+        role: "cajero",
+        storeId: "store-2",
+        storeName: "Sucursal Norte",
+      })
+      expect(repo.session.create).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: "user-1", token: "refresh-token" })
+      )
+      expect(result).toEqual({
+        message: "Login successfully",
+        user: expect.objectContaining({ id: "user-1" }),
+        store: { id: "store-2", name: "Sucursal Norte", address: "Av. Principal 123", phone: "5555-0101" },
+        accessToken: "access-token",
+        refreshToken: "refresh-token",
+      })
     })
   })
 

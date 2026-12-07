@@ -1,0 +1,14 @@
+/* Inline panel layout: wrapped fields aligned to their bottom edge, never a positioned popover. */
+
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+  margin-bottom: 16px;
+}
+
+.panel[hidden] {
+  display: none;
+}

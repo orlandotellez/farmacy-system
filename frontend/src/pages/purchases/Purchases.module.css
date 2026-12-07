@@ -1,0 +1,49 @@
+/* Purchases screen layout: order cell typography and the action row that holds
+   the lifecycle buttons. */
+
+.orderCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.orderNumber {
+  font-weight: 600;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.orderMeta {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.mutedValue {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.numeric {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.actionSlot {
+  display: inline-flex;
+}
+
+.cancelIcon {
+  color: var(--destructive);
+}
+
+.paginationSlot {
+  width: 100%;
+}

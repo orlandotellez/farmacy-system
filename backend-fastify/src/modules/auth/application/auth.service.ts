@@ -21,15 +21,37 @@ import {
   IRefreshResponse,
   ILogoutResponse
 } from "../domain/auth.types";
-import { mapUserToResponse } from "./common/auth.mappers";
+import { mapUserToResponse, mapStoreToResponse } from "./common/auth.mappers";
 import { env } from "@/config/env";
 import { logger } from "@/config/logger";
 import type { IEmailSender } from "@/modules/email/domain/email.types";
+import type { IUserEntity } from "../domain/auth.entities";
+import type { IBusinessRepository } from "@/modules/businesses/domain/businesses.interface";
+import { resolveSessionScope } from "@/modules/businesses/application/common/businesses.session";
+import {
+  StoreAccessDeniedError,
+  StoreArchivedError,
+} from "@/modules/businesses/domain/businesses.errors";
 
 const SESSION_EXPIRY = 7 * 24 * 60 * 60 * 1000;
 const VERIFICATION_CODE_EXPIRY = 15 * 60 * 1000;
 
-export const createAuthService = (repository: IAuthRepository, emailSender: IEmailSender) => ({
+const sessionScope = async (
+  businesses: IBusinessRepository,
+  user: Pick<IUserEntity, "id" | "store_id" | "role">,
+  preferredStoreId?: string | null,
+) => {
+  const scope = await resolveSessionScope(businesses, user, preferredStoreId);
+  if (!scope) throw new NotFoundError("Store not found");
+
+  return scope;
+};
+
+export const createAuthService = (
+  repository: IAuthRepository,
+  emailSender: IEmailSender,
+  businesses: IBusinessRepository,
+) => ({
   registerStore: async (
     data: IRegisterStorePayload,
   ): Promise<IRegisterStoreResponse> => {
@@ -47,31 +69,16 @@ export const createAuthService = (repository: IAuthRepository, emailSender: IEma
 
     const hashedPassword = await hashPassword(adminPassword);
 
-    // 1. Create store
-    const store = await repository.store.create({
-      name: storeName,
-      address: storeAddress,
-      phone: storePhone,
+    const { store, user } = await repository.store.registerWithAdmin({
+      store_name: storeName,
+      store_address: storeAddress,
+      store_phone: storePhone,
+      admin_name: adminName,
+      admin_email: adminEmail,
+      admin_password_hash: hashedPassword,
+      admin_email_verified: true,
     });
 
-    // 2. Create admin user
-    const user = await repository.user.create({
-      name: adminName,
-      email: adminEmail,
-      role: "admin",
-      email_verified: true,
-      store_id: store.id,
-    });
-
-    // 3. Create credentials account with hashed password
-    await repository.account.create({
-      account_id: user.id,
-      provider_id: "credentials",
-      user_id: user.id,
-      password: hashedPassword,
-    });
-
-    // 4. Generate tokens
     const { accessToken, refreshToken } = generateTokens({
       userId: user.id,
       email: user.email,
@@ -80,7 +87,6 @@ export const createAuthService = (repository: IAuthRepository, emailSender: IEma
       storeName: store.name,
     });
 
-    // 5. Persist refresh session
     await repository.session.create({
       userId: user.id,
       token: refreshToken,
@@ -119,6 +125,13 @@ export const createAuthService = (repository: IAuthRepository, emailSender: IEma
       provider_id: "credentials",
       user_id: user.id,
       password: hashedPassword,
+    });
+
+    await businesses.createMembership({
+      user_id: user.id,
+      store_id: storeId,
+      role: (role ?? "cajero") as Role,
+      is_default: false,
     });
 
     const verificationCode = generateVerificationCode();
@@ -177,14 +190,14 @@ export const createAuthService = (repository: IAuthRepository, emailSender: IEma
 
     if (user.deleted_at) throw new UnauthorizedError("Account has been deactivated")
 
-    const store = await repository.store.getStoreInfo(user.store_id)
+    const scope = await sessionScope(businesses, user)
 
     const { accessToken, refreshToken: newRefreshToken } = generateTokens({
       userId: user.id,
       email: user.email,
-      role: user.role as Role,
-      storeId: store.id,
-      storeName: store.name
+      role: scope.role,
+      storeId: scope.store.id,
+      storeName: scope.store.name
     })
 
     await repository.session.create({
@@ -196,9 +209,40 @@ export const createAuthService = (repository: IAuthRepository, emailSender: IEma
     return {
       message: "Login successfully",
       user: mapUserToResponse(user),
-      store,
+      store: mapStoreToResponse(scope.store),
       accessToken,
       refreshToken: newRefreshToken
+    }
+  },
+
+  switchStore: async (userId: string, storeId: string): Promise<IAuthResponse> => {
+    const access = await businesses.findStoreAccess(userId, storeId)
+    if (!access) throw new StoreAccessDeniedError()
+
+    const user = await repository.user.findById(userId)
+    if (!user) throw new UnauthorizedError("User not found")
+    if (user.deleted_at) throw new UnauthorizedError("Account has been deactivated")
+
+    const { accessToken, refreshToken } = generateTokens({
+      userId: user.id,
+      email: user.email,
+      role: access.role,
+      storeId: access.id,
+      storeName: access.name
+    })
+
+    await repository.session.create({
+      userId: user.id,
+      token: refreshToken,
+      expiresAt: new Date(Date.now() + SESSION_EXPIRY)
+    })
+
+    return {
+      message: "Login successfully",
+      user: mapUserToResponse(user),
+      store: mapStoreToResponse(access),
+      accessToken,
+      refreshToken
     }
   },
 
@@ -211,12 +255,19 @@ export const createAuthService = (repository: IAuthRepository, emailSender: IEma
   },
 
   refresh: async (refreshToken: string): Promise<IRefreshResponse> => {
-    let payload: { userId: string }
+    let payload: { userId: string; storeId?: string }
 
     try {
-      payload = verifyToken(refreshToken, env.JWT_REFRESH_SECRET) as { userId: string }
+      payload = verifyToken(refreshToken, env.JWT_REFRESH_SECRET) as { userId: string; storeId?: string }
     } catch {
       throw new UnauthorizedError("Invalid or expired refresh token")
+    }
+
+    if (payload.storeId) {
+      const claimedStore = await businesses.findStoreInfo(payload.storeId, {
+        includeArchived: true,
+      })
+      if (claimedStore?.deleted_at) throw new StoreArchivedError()
     }
 
     const session = await repository.session.findByToken(refreshToken)
@@ -236,13 +287,13 @@ export const createAuthService = (repository: IAuthRepository, emailSender: IEma
 
     await repository.session.delete(refreshToken)
 
-    const store = await repository.store.getStoreInfo(user.store_id)
+    const scope = await sessionScope(businesses, user, payload.storeId)
     const { accessToken, refreshToken: newRefreshToken } = generateTokens({
       userId: user.id,
       email: user.email,
-      role: user.role as Role,
-      storeId: store.id,
-      storeName: store.name
+      role: scope.role,
+      storeId: scope.store.id,
+      storeName: scope.store.name
     })
 
     await repository.session.create({
@@ -254,7 +305,7 @@ export const createAuthService = (repository: IAuthRepository, emailSender: IEma
     return {
       message: "Token refreshed successfully",
       user: mapUserToResponse(user),
-      store,
+      store: mapStoreToResponse(scope.store),
       accessToken,
       refreshToken: newRefreshToken
     }

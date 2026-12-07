@@ -48,6 +48,10 @@ export const RegisterStoreDtoSchema = z.object({
   adminPassword: z.string().min(8, "Password must be at least 8 characters"),
 })
 
+export const SwitchStoreDtoSchema = z.object({
+  store_id: z.string().uuid("Invalid store ID"),
+})
+
 export type RegisterPayloadDto = z.infer<typeof RegisterPayloadDtoSchema>
 export type LoginPayloadDto = z.infer<typeof LoginPayloadDtoSchema>
 export type VerifyEmailDto = z.infer<typeof VerifyEmailDtoSchema>
@@ -57,3 +61,4 @@ export type ResetPasswordDto = z.infer<typeof ResetPasswordDtoSchema>
 export type RefreshTokenDto = z.infer<typeof RefreshTokenDtoSchema>
 export type RevokeSessionDto = z.infer<typeof RevokeSessionDtoSchema>
 export type RegisterStoreDto = z.infer<typeof RegisterStoreDtoSchema>
+export type SwitchStoreDto = z.infer<typeof SwitchStoreDtoSchema>

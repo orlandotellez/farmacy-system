@@ -1,0 +1,48 @@
+### 
+GET {{apiUrl}}/business/stores
+
+### 
+GET {{apiUrl}}/business/stores?include_archived=true
+
+### 
+POST {{apiUrl}}/business/stores
+Content-Type: application/json
+
+{
+  "name": "Sucursal Norte",
+  "address": "Calle 12 #45-67",
+  "phone": "5555-0202"
+}
+
+### 
+PATCH {{apiUrl}}/business/stores/{{storeId}}
+Content-Type: application/json
+
+{
+  "name": "Sucursal Norte Actualizada",
+  "address": "Calle 12 #45-70",
+  "phone": "5555-0203"
+}
+
+### 
+DELETE {{apiUrl}}/business/stores/{{storeId}}
+
+### 
+POST {{apiUrl}}/business/stores/{{storeId}}/clone-catalog
+Content-Type: application/json
+
+{
+  "from_store_id": "{{sourceStoreId}}"
+}
+
+### 
+GET {{apiUrl}}/business/stores/{{storeId}}/sales?page=1&limit=10
+
+### 
+GET {{apiUrl}}/business/stores/{{storeId}}/sales/{{saleId}}
+
+### 
+GET {{apiUrl}}/business/reports/consolidated?start_date=2026-01-01&end_date=2026-01-31
+
+### 
+GET {{apiUrl}}/business/reports/consolidated

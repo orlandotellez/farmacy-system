@@ -1,0 +1,76 @@
+/* Range control layout: the pill track in Cajora's tab style and the two date
+   fields that sit under it. */
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.presets {
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--secondary);
+}
+
+.preset {
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.preset:hover {
+  color: var(--foreground);
+}
+
+.presetActive {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.dateField {
+  width: 152px;
+}
+
+@media (max-width: 640px) {
+  .controls {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .dates {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .dateField {
+    flex: 1 1 140px;
+    width: auto;
+  }
+}

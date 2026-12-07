@@ -1,0 +1,44 @@
+/* Invoices screen layout: the table cell typography for numbers, amounts and
+   row actions plus the pagination slot inside the table footer. */
+
+.number {
+  color: var(--foreground);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.clientName {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.mutedValue {
+  color: var(--muted-foreground);
+}
+
+.amount {
+  color: var(--foreground);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.date {
+  color: var(--secondary-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.cancelIcon {
+  color: var(--destructive);
+}
+
+.paginationSlot {
+  width: 100%;
+}

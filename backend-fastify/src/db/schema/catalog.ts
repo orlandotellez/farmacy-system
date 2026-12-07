@@ -11,6 +11,7 @@ import {
   numeric
 } from "drizzle-orm/pg-core";
 import { store } from "./auth";
+import { businesses } from "./business";
 
 export const unitTypeEnum = pgEnum("UNIT_TYPE", [
   "unidad",
@@ -66,6 +67,7 @@ export const supplier = pgTable("supplier", {
   notes: text("notes"),
   isActive: boolean("is_active").notNull().default(true),
   storeId: uuid("store_id").references(() => store.id).notNull(),
+  businessId: uuid("business_id").references(() => businesses.id, { onDelete: "restrict" }),
   createdAt: timestamp("created_at", {
     withTimezone: true
   }).notNull().defaultNow(),
@@ -80,7 +82,10 @@ export const supplier = pgTable("supplier", {
     index("idx_supplier_name").on(table.name),
     index("idx_supplier_is_active").on(table.isActive),
     index("idx_supplier_store_name").on(table.storeId, table.name),
-    index("idx_supplier_store_deleted_at").on(table.storeId, table.deletedAt)
+    index("idx_supplier_store_deleted_at").on(table.storeId, table.deletedAt),
+    index("idx_supplier_business_id").on(table.businessId),
+    index("idx_supplier_business_deleted_at").on(table.businessId, table.deletedAt),
+    index("idx_supplier_business_name").on(table.businessId, table.name)
   ]
 );
 

@@ -1,0 +1,189 @@
+.page {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  background: var(--shell-frame);
+}
+
+.themeSlot {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.5rem;
+  z-index: 2;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  min-height: 100svh;
+}
+
+.brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  padding: 3.5rem 3rem;
+  background: var(--brand-panel);
+  color: var(--brand-foreground);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.brand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 50% at 12% 0%, var(--brand-glow) 0%, transparent 68%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.circleHuge,
+.circleLarge,
+.circleSmall {
+  position: absolute;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--brand-ring);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.circleHuge {
+  width: 46rem;
+  height: 46rem;
+  left: -14rem;
+  bottom: -22rem;
+}
+
+.circleLarge {
+  width: 34rem;
+  height: 34rem;
+  right: -16rem;
+  top: 6rem;
+  border-color: var(--brand-ring-soft);
+}
+
+.circleSmall {
+  width: 22rem;
+  height: 22rem;
+  left: -6rem;
+  top: -8rem;
+  border-color: var(--brand-ring-soft);
+}
+
+.brandHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brandMark {
+  color: var(--brand-foreground);
+  --logo-cross: var(--brand-logo-cross);
+  flex-shrink: 0;
+}
+
+.brandName {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brandBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 26rem;
+}
+
+.brandTitle {
+  font-size: clamp(1.875rem, 2.6vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.brandSubtitle {
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--brand-foreground-muted);
+}
+
+.featureList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  margin-top: 0.5rem;
+}
+
+.feature {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.featureIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--brand-ring);
+  background: var(--brand-foreground-faint);
+  color: var(--brand-accent);
+}
+
+.featureLabel {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--brand-foreground);
+}
+
+.formPanel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2.5rem;
+  background: var(--background);
+  overflow-y: auto;
+}
+
+.formInner {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.version {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  padding: 2px 10px;
+  font-size: 11px;
+  color: var(--brand-foreground-subtle);
+  background: var(--brand-foreground-faint);
+  border-radius: var(--radius-full);
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brand {
+    display: none;
+  }
+
+  .formPanel {
+    padding: 4.5rem 1.35rem 2.5rem;
+    align-items: flex-start;
+  }
+
+  .version {
+    color: var(--muted-foreground);
+    background: var(--secondary);
+  }
+}

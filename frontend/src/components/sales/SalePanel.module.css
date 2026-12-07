@@ -1,0 +1,108 @@
+/* Sale panel layout: status row, receipt detail groups, item table, totals block
+   and the cancellation note. */
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.itemsTitle {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.itemName {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.numeric {
+  color: var(--secondary-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.lineTotal {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--secondary);
+}
+
+.totalsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.totalsValue {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.totalsTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.totalsTotalValue {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.cancellation {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--destructive) 32%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--destructive) 8%, transparent);
+}
+
+.cancellationTitle {
+  color: var(--destructive);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.cancellationMeta {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.cancellationReason {
+  color: var(--foreground);
+  font-size: var(--text-sm);
+}

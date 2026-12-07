@@ -1,0 +1,45 @@
+/* Users screen layout: staff identity cell typography and the row action group. */
+
+.userCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.userName {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.userEmail {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.date {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.actionSlot {
+  display: inline-flex;
+}
+
+.deleteIcon {
+  color: var(--destructive);
+}
+
+.paginationSlot {
+  width: 100%;
+}

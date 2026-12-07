@@ -5,6 +5,7 @@ import { db } from "@/index";
 import { IClientRepository } from "../domain/clients.interface";
 import { IClientEntity, CreateClientData, UpdateClientData } from "../domain/clients.entities";
 import { NotFoundError } from "@/core/errors/AppError";
+import { businessOfStore, businessScope, businessStoreScope } from "@/core/db/business-scope";
 
 function mapRowToEntity(row: typeof client.$inferSelect): IClientEntity {
   return {
@@ -34,7 +35,7 @@ function dateValue(value?: string | null): Date | null {
 export const ClientRepository: IClientRepository = {
   async findAll(params) {
     const conditions = [isNull(client.deletedAt)];
-    if (params?.storeId) conditions.push(eq(client.storeId, params.storeId));
+    if (params?.storeId) conditions.push(businessScope(client, params.storeId));
     if (params?.is_frequent !== undefined) conditions.push(eq(client.isFrequent, params.is_frequent));
     if (params?.search) {
       conditions.push(
@@ -74,7 +75,7 @@ export const ClientRepository: IClientRepository = {
 
   async findById(id: string, storeId?: string): Promise<IClientEntity | null> {
     const conditions = [eq(client.id, id), isNull(client.deletedAt)];
-    if (storeId) conditions.push(eq(client.storeId, storeId));
+    if (storeId) conditions.push(businessScope(client, storeId));
 
     const [result] = await db
       .select()
@@ -105,6 +106,7 @@ export const ClientRepository: IClientRepository = {
         observations: data.observations ?? null,
         isFrequent: data.is_frequent ?? false,
         storeId,
+        businessId: businessOfStore(storeId),
       })
       .returning();
 
@@ -112,11 +114,12 @@ export const ClientRepository: IClientRepository = {
   },
 
   async update(id: string, data: UpdateClientData, storeId: string): Promise<IClientEntity> {
-    const conditions = [eq(client.id, id), eq(client.storeId, storeId), isNull(client.deletedAt)];
+    const conditions = [eq(client.id, id), businessScope(client, storeId), isNull(client.deletedAt)];
 
     const [result] = await db
       .update(client)
       .set({
+        businessId: sql`coalesce(business_id, ${businessOfStore(storeId)})`,
         ...(data.full_name !== undefined && { fullName: data.full_name }),
         ...(data.document_type !== undefined && { documentType: data.document_type }),
         ...(data.document_number !== undefined && { documentNumber: data.document_number }),
@@ -145,7 +148,7 @@ export const ClientRepository: IClientRepository = {
       .where(
         and(
           eq(client.id, id),
-          eq(client.storeId, storeId),
+          businessScope(client, storeId),
           isNull(client.deletedAt),
         ),
       );
@@ -163,7 +166,7 @@ export const ClientRepository: IClientRepository = {
       .where(
         and(
           eq(sale.clientId, id),
-          eq(sale.storeId, storeId),
+          businessStoreScope(sale.storeId, storeId),
           eq(sale.status, "completada"),
         ),
       )
@@ -188,7 +191,7 @@ export const ClientRepository: IClientRepository = {
       .where(
         and(
           eq(prescription.clientId, id),
-          eq(prescription.storeId, storeId),
+          businessStoreScope(prescription.storeId, storeId),
           isNull(prescription.deletedAt),
         ),
       )
@@ -208,7 +211,7 @@ export const ClientRepository: IClientRepository = {
       .where(
         and(
           eq(sale.clientId, id),
-          eq(sale.storeId, storeId),
+          businessStoreScope(sale.storeId, storeId),
           eq(sale.status, "completada"),
         ),
       );

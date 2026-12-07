@@ -1,0 +1,64 @@
+/* Medicines screen layout: table cell typography with Cajora geometry taken from the
+   shared tokens. */
+
+.medicineCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.medicineName {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.medicineMeta {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mutedValue {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.stockCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stockValue {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.price {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tags {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.deleteIcon {
+  color: var(--destructive);
+}
+
+.paginationSlot {
+  width: 100%;
+}

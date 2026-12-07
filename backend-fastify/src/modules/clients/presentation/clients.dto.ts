@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { optionalQueryBoolean } from "@/core/validation/query-boolean"
 
 export const CreateClientDtoSchema = z.object({
   full_name: z.string().trim().min(1),
@@ -19,7 +20,7 @@ export const UpdateClientDtoSchema = CreateClientDtoSchema.partial()
 
 export const ClientQuerySchema = z.object({
   search: z.string().optional(),
-  is_frequent: z.coerce.boolean().optional(),
+  is_frequent: optionalQueryBoolean,
   page: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().int().positive().max(100).optional(),
 })

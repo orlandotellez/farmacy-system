@@ -1,0 +1,38 @@
+/* Empty state layout: centered column with a circular muted icon. */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--secondary);
+  color: var(--muted-foreground);
+}
+
+.title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.message {
+  max-width: 42ch;
+  font-size: var(--text-sm);
+  color: var(--muted-foreground);
+}
+
+.action {
+  margin-top: var(--space-2);
+}

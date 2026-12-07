@@ -25,8 +25,8 @@ export const getUserIdFromCookies = (request: FastifyRequest): AuthResult => {
     }
   } catch {
     try {
-      const decoded = jwt.verify(token, env.JWT_REFRESH_SECRET) as JwtPayload & { userId?: string }
-      return { userId: decoded.userId ?? null, role: null, storeId: null, storeName: null }
+      const decoded = jwt.verify(token, env.JWT_REFRESH_SECRET) as JwtPayload & { userId?: string; storeId?: string }
+      return { userId: decoded.userId ?? null, role: null, storeId: decoded.storeId ?? null, storeName: null }
     } catch {
       return { userId: null, role: null, storeId: null, storeName: null }
     }

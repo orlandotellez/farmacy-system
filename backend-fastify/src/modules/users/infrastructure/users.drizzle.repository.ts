@@ -7,6 +7,7 @@ import { CreateUserData, IUserEntity, UpdateUserData } from "../domain/users.ent
 import { Role } from "@/modules/auth/domain/auth.types";
 import { NotFoundError } from "@/core/errors/AppError";
 import { hashPassword } from "@/modules/auth/application/common/auth.crypto";
+import { BusinessRepository } from "@/modules/businesses/infrastructure/businesses.drizzle.repository";
 
 function mapRowToEntity(user: typeof users.$inferSelect): IUserEntity {
   return {
@@ -123,6 +124,13 @@ export const UserRepository: IUserRepository = {
       providerId: "credentials",
       userId: result.id,
       password: hashedPassword,
+    });
+
+    await BusinessRepository.createMembership({
+      user_id: result.id,
+      store_id: data.store_id!,
+      role: (data.role ?? "cajero") as Role,
+      is_default: false,
     });
 
     return mapRowToEntity(result);

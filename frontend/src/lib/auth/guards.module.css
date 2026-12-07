@@ -1,0 +1,68 @@
+/* Styles for the role 403 page rendered by the route guards. */
+
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--space-6);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 420px;
+  padding: var(--space-6);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 28px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--destructive);
+  background-color: var(--rx-soft);
+  border: 1px solid var(--rx-border);
+  border-radius: var(--radius-full);
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: var(--foreground);
+}
+
+.body {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 16px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--primary-foreground);
+  background-color: var(--primary-cta);
+  border-radius: var(--radius-lg);
+  transition: background-color var(--transition-fast);
+}
+
+.link:hover {
+  color: var(--primary-foreground);
+  background-color: var(--primary-cta-hover);
+}

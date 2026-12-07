@@ -1,0 +1,71 @@
+/* Pagination geometry from Cajora: 4px 10px pill buttons, 12px label and a top divider. */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.range {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pageBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 12px;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.pageBtn:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.pageBtn:disabled {
+  opacity: 0.5;
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+}
+
+.active {
+  background: var(--primary-cta);
+  border-color: var(--primary-cta);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+
+.active:hover:not(:disabled) {
+  background: var(--primary-cta-hover);
+}
+
+.gap {
+  padding: 4px 6px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .pagination {
+    justify-content: center;
+  }
+}

@@ -1,0 +1,25 @@
+/* Skeleton pulse animation and the table cell geometry used by TableSkeleton rows. */
+
+.skeleton {
+  display: block;
+  background: var(--border);
+  border-radius: var(--radius-md);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.cell {
+  height: 56px;
+  padding: 10px 16px;
+  vertical-align: middle;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+
+  50% {
+    opacity: 0.65;
+  }
+}

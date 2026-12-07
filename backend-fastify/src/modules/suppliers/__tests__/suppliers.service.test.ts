@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { createSupplierService } from "../application/suppliers.service"
+import { SupplierQuerySchema } from "../presentation/suppliers.dto"
 import { BadRequestError, ConflictError, NotFoundError } from "@/core/errors/AppError"
 import type { ISupplierRepository } from "../domain/suppliers.interface"
 import type { ISupplierEntity } from "../domain/suppliers.entities"
@@ -147,5 +148,15 @@ describe("SupplierService", () => {
       await expect(service.delete("sup-x", "store-1")).rejects.toThrow(NotFoundError)
       expect(repo.softDelete).not.toHaveBeenCalled()
     })
+  })
+})
+
+describe("SupplierQuerySchema", () => {
+  it("keeps false when parsing the is_active query filter", () => {
+    const query = SupplierQuerySchema.parse({ is_active: "false" })
+
+    expect(query.is_active).toBe(false)
+    expect(SupplierQuerySchema.parse({ is_active: "true" }).is_active).toBe(true)
+    expect(SupplierQuerySchema.parse({}).is_active).toBeUndefined()
   })
 })

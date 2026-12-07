@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { optionalQueryBoolean } from "@/core/validation/query-boolean"
 
 const unitTypes = ["unidad", "paquete", "caja", "frasco", "tubo", "sobre", "blister", "ampolleta", "gotero", "aerosol", "crema", "jarabe", "tableta", "capsula", "botella", "bolsa"] as const
 
@@ -32,11 +33,11 @@ export const MedicineQuerySchema = z.object({
   search: z.string().optional(),
   category_id: z.string().optional(),
   supplier_id: z.string().optional(),
-  active: z.coerce.boolean().optional(),
-  requires_prescription: z.coerce.boolean().optional(),
-  is_controlled: z.coerce.boolean().optional(),
-  low_stock: z.coerce.boolean().optional(),
-  out_of_stock: z.coerce.boolean().optional(),
+  active: optionalQueryBoolean,
+  requires_prescription: optionalQueryBoolean,
+  is_controlled: optionalQueryBoolean,
+  low_stock: optionalQueryBoolean,
+  out_of_stock: optionalQueryBoolean,
   page: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().int().positive().max(100).optional(),
 })

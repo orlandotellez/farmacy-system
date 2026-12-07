@@ -1,0 +1,50 @@
+/* Invoice panel layout: status row, grouped comprobante details and the totals
+   stack below the client block. */
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--secondary);
+}
+
+.totalsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.totalsValue {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.totalsTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.totalsTotalValue {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}

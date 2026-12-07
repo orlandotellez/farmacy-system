@@ -7,6 +7,7 @@ import cookie from "@fastify/cookie"
 import { logger } from "./config/logger"
 import { corsOptions } from "./config/cors"
 import { errorHandler, notFoundHandler } from "./config/errorHandler"
+import "./config/redis"
 import { routes } from "./http/routes"
 
 export const buildApp = async () => {

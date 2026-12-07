@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { createMedicineService } from "../application/medicines.service"
+import { MedicineQuerySchema } from "../presentation/medicines.dto"
 import { mockMedicineRepository, makeMedicine } from "./medicine.test-helpers"
 import { NotFoundError, ConflictError } from "@/core/errors/AppError"
 import type { IMedicineRepository } from "../domain/medicines.interface"
@@ -101,5 +102,25 @@ describe("MedicineService", () => {
       await expect(service.delete("med-1")).rejects.toThrow(NotFoundError)
       expect(repo.softDelete).not.toHaveBeenCalled()
     })
+  })
+})
+
+describe("MedicineQuerySchema", () => {
+  it("keeps false when parsing the boolean query filters", () => {
+    const query = MedicineQuerySchema.parse({
+      active: "false",
+      requires_prescription: "false",
+      is_controlled: "0",
+      low_stock: "false",
+      out_of_stock: "0",
+    })
+
+    expect(query.active).toBe(false)
+    expect(query.requires_prescription).toBe(false)
+    expect(query.is_controlled).toBe(false)
+    expect(query.low_stock).toBe(false)
+    expect(query.out_of_stock).toBe(false)
+    expect(MedicineQuerySchema.parse({ active: "true" }).active).toBe(true)
+    expect(MedicineQuerySchema.parse({}).active).toBeUndefined()
   })
 })

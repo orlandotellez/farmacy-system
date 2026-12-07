@@ -6,6 +6,7 @@ import { BadRequestError, NotFoundError } from "@/core/errors/AppError";
 import type { ISaleRepository } from "../domain/sales.interface";
 import type { CreateSaleData, ISaleEntity, ISaleItemEntity } from "../domain/sales.entities";
 import type { GroupBy, ISaleReport, IRevenueTrendItem } from "../domain/sales.types";
+import { businessScope } from "@/core/db/business-scope";
 
 type SaleRow = typeof sale.$inferSelect;
 type SaleItemRow = typeof saleItem.$inferSelect;
@@ -109,7 +110,7 @@ export const SaleRepository: ISaleRepository = {
         const [clientRow] = await tx
           .select({ id: client.id })
           .from(client)
-          .where(and(eq(client.id, data.client_id), eq(client.storeId, storeId), sql`${client.deletedAt} is null`))
+          .where(and(eq(client.id, data.client_id), businessScope(client, storeId), sql`${client.deletedAt} is null`))
           .limit(1);
         if (!clientRow) throw new BadRequestError("Client not found in this store");
       }

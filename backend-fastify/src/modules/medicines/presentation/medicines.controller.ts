@@ -3,6 +3,7 @@ import { createMedicineService } from "../application/medicines.service"
 import { MedicineRepository } from "../infrastructure/medicines.drizzle.repository"
 import type { CreateMedicineData, UpdateMedicineData } from "../domain/medicines.entities"
 import { CreateMedicineDtoSchema, MedicineQuerySchema, UpdateMedicineDtoSchema } from "./medicines.dto"
+import { sseEmit } from "@/config/sse"
 
 const medicineService = createMedicineService(MedicineRepository)
 
@@ -32,18 +33,23 @@ export const medicinesController = {
 
   create: async (request: FastifyRequest, reply: FastifyReply) => {
     const data = CreateMedicineDtoSchema.parse(request.body) as CreateMedicineData
-    return reply.status(201).send(await medicineService.create(data, request.storeId))
+    const medicine = await medicineService.create(data, request.storeId)
+    if (request.storeId) sseEmit(request.storeId, "medicine.created", { id: medicine.id })
+    return reply.status(201).send(medicine)
   },
 
   update: async (request: FastifyRequest, reply: FastifyReply) => {
     const { id } = request.params as { id: string }
     const data = UpdateMedicineDtoSchema.parse(request.body) as UpdateMedicineData
-    return reply.status(200).send(await medicineService.update(id, data, request.storeId))
+    const medicine = await medicineService.update(id, data, request.storeId)
+    if (request.storeId) sseEmit(request.storeId, "medicine.updated", { id })
+    return reply.status(200).send(medicine)
   },
 
   delete: async (request: FastifyRequest, reply: FastifyReply) => {
     const { id } = request.params as { id: string }
     await medicineService.delete(id, request.storeId)
+    if (request.storeId) sseEmit(request.storeId, "medicine.deleted", { id })
     return reply.status(200).send({ message: "Medicine deleted successfully" })
   },
 }

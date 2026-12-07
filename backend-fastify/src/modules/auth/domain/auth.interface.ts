@@ -8,7 +8,7 @@ import type {
   CreateAccountData,
   CreateSessionData,
   CreateVerificationData,
-  CreateStoreData
+  RegisterBusinessStoreData
 } from "./auth.entities"
 import { IStoreResponse } from "./auth.types"
 
@@ -22,8 +22,11 @@ export interface IUserRepository {
 
 export interface IStoreRepository {
   getStoreInfo(storeId: string): Promise<IStoreResponse>
+  findStoreInfo(storeId: string): Promise<IStoreResponse | null>
   findByName(name: string): Promise<IStoreResponse | null>
-  create(data: CreateStoreData): Promise<IStoreResponse>
+  registerWithAdmin(
+    data: RegisterBusinessStoreData
+  ): Promise<{ store: IStoreResponse; user: IUserEntity }>
 }
 
 export interface IAccountRepository {

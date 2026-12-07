@@ -1,0 +1,53 @@
+/* Cell typography shared by the inventory and batch tables, plus the pagination
+   slot that sits inside the shared table footer. */
+
+.primaryCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.primaryName {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.meta {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mutedValue {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.numeric {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.badgeCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.paginationSlot {
+  width: 100%;
+}
+
+.caption {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.caption strong {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}

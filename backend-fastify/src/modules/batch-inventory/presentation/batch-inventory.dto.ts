@@ -1,9 +1,5 @@
 import { z } from "zod"
-
-const booleanQuery = z.preprocess(
-  (value) => value === "true" ? true : value === "false" ? false : value,
-  z.boolean().optional(),
-)
+import { optionalQueryBoolean } from "@/core/validation/query-boolean"
 
 export const CreateBatchDtoSchema = z.object({
   batch_number: z.string().trim().min(1),
@@ -28,8 +24,8 @@ export const BatchQuerySchema = z.object({
   search: z.string().optional(),
   medicine_id: z.string().uuid().optional(),
   supplier_id: z.string().uuid().optional(),
-  expiring_soon: booleanQuery,
-  expired: booleanQuery,
+  expiring_soon: optionalQueryBoolean,
+  expired: optionalQueryBoolean,
   expiration_alert_days: z.coerce.number().int().nonnegative().max(3650).optional(),
   page: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().int().positive().max(100).optional(),

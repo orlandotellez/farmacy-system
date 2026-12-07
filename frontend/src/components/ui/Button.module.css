@@ -1,0 +1,103 @@
+/* Button geometry and tone fills: 1px borders, no shadows, radius-lg pills. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.loading {
+  cursor: progress;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.sm {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.md {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.lg {
+  padding: 0.9rem 1.25rem;
+  font-size: 0.9375rem;
+}
+
+.icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 13px;
+}
+
+.primary {
+  background: var(--primary-cta);
+  border-color: var(--primary-cta);
+  color: var(--primary-foreground);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--primary-cta-hover);
+  border-color: var(--primary-cta-hover);
+}
+
+.secondary {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--secondary);
+}
+
+.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--foreground);
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--secondary);
+}
+
+.danger {
+  background: var(--destructive);
+  border-color: var(--destructive);
+  color: var(--destructive-foreground);
+}
+
+.success {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--success-foreground);
+}
+
+.danger:hover:not(:disabled),
+.success:hover:not(:disabled) {
+  opacity: 0.88;
+}

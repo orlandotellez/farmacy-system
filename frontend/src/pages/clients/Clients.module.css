@@ -1,0 +1,48 @@
+/* Clients screen layout: table cell typography using Cajora geometry from the shared
+   tokens. */
+
+.clientCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.clientName {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.clientMeta {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.contactValue {
+  font-weight: 500;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.mutedValue {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.deleteIcon {
+  color: var(--destructive);
+}
+
+.paginationSlot {
+  width: 100%;
+}

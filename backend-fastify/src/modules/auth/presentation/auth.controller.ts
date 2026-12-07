@@ -8,16 +8,18 @@ import {
   ResendVerificationDtoSchema,
   ResetPasswordDtoSchema,
   RevokeSessionDtoSchema,
+  SwitchStoreDtoSchema,
   VerifyEmailDtoSchema
 } from "./auth.dto"
 import { clearAuthCookies, getRefreshToken, setAuthCookies } from "./auth.http"
 import { env } from "@/config/env"
 import { authRepository } from "../infrastructure/auth.repository"
+import { BusinessRepository } from "@/modules/businesses/infrastructure/businesses.drizzle.repository"
 import { resolveCurrentUserId } from "../application/common/auth.utils"
 import { ConflictError, UnauthorizedError } from "@/core/errors/AppError"
 import { emailSender } from "@/modules/email"
 
-const authService = createAuthService(authRepository, emailSender)
+const authService = createAuthService(authRepository, emailSender, BusinessRepository)
 
 
 export const authController = {
@@ -95,6 +97,22 @@ export const authController = {
       refreshToken: result.refreshToken
     })
 
+  },
+
+  switchStore: async (request: FastifyRequest, reply: FastifyReply) => {
+    const data = SwitchStoreDtoSchema.parse(request.body)
+
+    const result = await authService.switchStore(request.userId!, data.store_id)
+
+    setAuthCookies(reply, result.accessToken, result.refreshToken, env.NODE_ENV === "production")
+
+    return reply.status(200).send({
+      message: result.message,
+      user: result.user,
+      store: result.store,
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken
+    })
   },
 
   logout: async (request: FastifyRequest, reply: FastifyReply) => {

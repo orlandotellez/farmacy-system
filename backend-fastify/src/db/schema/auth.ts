@@ -8,6 +8,8 @@ import {
   index,
   uniqueIndex
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { businesses } from "./business";
 
 export const userRoleEnum = pgEnum("ROLE", [
   "admin",
@@ -23,15 +25,23 @@ export const store = pgTable("store", {
   phone: text("phone"),
   ruc: text("ruc"),
   email: text("email"),
+  businessId: uuid("business_id").references(() => businesses.id, { onDelete: "restrict" }).notNull(),
+  isPrimary: boolean("is_primary").notNull().default(false),
   createdAt: timestamp("created_at", {
     withTimezone: true,
   }).notNull(),
   updatedAt: timestamp("updated_at", {
     withTimezone: true,
   }).notNull().defaultNow().$onUpdate(() => new Date()),
+  deletedAt: timestamp("deleted_at", {
+    withTimezone: true
+  })
 },
   (table) => [
-    index("idx_store_name").on(table.name)
+    index("idx_store_name").on(table.name),
+    index("idx_store_business_id").on(table.businessId),
+    uniqueIndex("uq_store_business_name").on(table.businessId, table.name),
+    uniqueIndex("uq_store_business_primary").on(table.businessId).where(sql`"is_primary" = true`)
   ]
 );
 
@@ -110,6 +120,26 @@ export const account = pgTable("account", {
   }).notNull().defaultNow().$onUpdate(() => new Date())
 })
 
+
+export const userStores = pgTable("user_stores", {
+  id: uuid("id").primaryKey(),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  storeId: uuid("store_id").references(() => store.id, { onDelete: "cascade" }).notNull(),
+  role: userRoleEnum("role").notNull().default("cajero"),
+  isDefault: boolean("is_default").notNull().default(false),
+  createdAt: timestamp("created_at", {
+    withTimezone: true
+  }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", {
+    withTimezone: true
+  }).notNull().defaultNow().$onUpdate(() => new Date())
+},
+  (table) => [
+    uniqueIndex("uq_user_stores_user_id_store_id").on(table.userId, table.storeId),
+    uniqueIndex("uq_user_stores_user_id_default").on(table.userId).where(sql`"is_default" = true`),
+    index("idx_user_stores_store_id").on(table.storeId)
+  ]
+);
 
 export const verificacion = pgTable("verification", {
   id: uuid("id").primaryKey(),

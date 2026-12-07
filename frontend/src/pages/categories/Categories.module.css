@@ -1,0 +1,41 @@
+/* Categories screen layout: table cell typography with Cajora geometry taken from the
+   shared tokens. */
+
+.nameValue {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.description {
+  display: block;
+  overflow: hidden;
+  max-width: 46ch;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mutedValue {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.deleteButton {
+  color: var(--destructive);
+}
+
+.deleteButton.deleteButton:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--destructive) 12%, transparent);
+  color: var(--destructive);
+}
+
+.paginationSlot {
+  width: 100%;
+}
