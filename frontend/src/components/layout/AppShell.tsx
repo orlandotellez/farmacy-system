@@ -27,6 +27,12 @@ export function AppShell() {
   const [archivedStore, setArchivedStore] = useState<BusinessStore | null>(null);
   const isPos = location.pathname.startsWith("/pos");
   const outletKey = store?.id ?? "sin-sucursal";
+  const storeInitials = (store?.name ?? "")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("");
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -108,11 +114,15 @@ export function AppShell() {
           >
             <Menu size={18} />
           </button>
-          <span className={styles.topbarBrand}>
-            <Logo size={22} />
-            <span className={styles.topbarTitle}>Farmacia</span>
-          </span>
-          <ThemeToggle />
+          <span className={styles.topbarBrand} />
+          <button
+            type="button"
+            className={styles.storeChip}
+            onClick={() => setDrawerOpen(true)}
+            aria-label={`Sucursal: ${store?.name ?? "sin sucursal"}. Abrir menú`}
+          >
+            {storeInitials}
+          </button>
         </header>
 
         <main className={`${styles.content} ${isPos ? styles.contentPos : ""}`}>

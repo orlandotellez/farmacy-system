@@ -7,8 +7,9 @@ import { CartLine } from "@/components/pos/CartLine";
 import { SaleSearch } from "@/components/pos/SaleSearch";
 import { SaleSummary, paymentMethodLabel, shortSaleId } from "@/components/pos/SaleSummary";
 import { usePosCart } from "@/components/pos/usePosCart";
-import { Button, ConfirmDialog } from "@/components/ui";
+import { Button, ConfirmDialog, SlidePanel } from "@/components/ui";
 import type { Sale } from "@/lib/api";
+import { useIsMobile } from "@/lib/utils/useMediaQuery";
 import { formatCurrency } from "@/lib/utils/format";
 import styles from "./Pos.module.css";
 
@@ -22,7 +23,9 @@ export function Pos() {
   const [prescriptionId, setPrescriptionId] = useState<string | null>(null);
   const [lastSale, setLastSale] = useState<Sale | null>(null);
   const [clearOpen, setClearOpen] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const [searchKey, setSearchKey] = useState(0);
+  const isMobile = useIsMobile();
 
   const { add, increment, decrement, setQuantity, remove, clear } = cart;
 
@@ -31,6 +34,7 @@ export function Pos() {
       setLastSale(sale);
       setClientId(null);
       setPrescriptionId(null);
+      setSummaryOpen(false);
       clear();
     },
     [clear],
@@ -75,17 +79,19 @@ export function Pos() {
         </div>
 
         <div className={styles.cartArea} aria-label="Carrito de la venta">
-          <div className={styles.cartBar}>
-            <span className={styles.cartCount}>{itemCountLabel(cart.itemCount)}</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setClearOpen(true)}
-              disabled={cart.lines.length === 0}
-            >
-              Vaciar
-            </Button>
-          </div>
+          {!isMobile || cart.lines.length > 0 ? (
+            <div className={styles.cartBar}>
+              <span className={styles.cartCount}>{itemCountLabel(cart.itemCount)}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setClearOpen(true)}
+                disabled={cart.lines.length === 0}
+              >
+                Vaciar
+              </Button>
+            </div>
+          ) : null}
 
           {cart.lines.length === 0 ? (
             <div className={styles.cartEmpty}>
@@ -109,18 +115,52 @@ export function Pos() {
         </div>
       </div>
 
-      <aside className={styles.summaryPanel}>
-        <SaleSummary
-          cart={cart}
-          clientId={clientId}
-          onClientChange={setClientId}
-          prescriptionId={prescriptionId}
-          onPrescriptionChange={setPrescriptionId}
-          onSubmitted={handleSubmitted}
-          onDismissResult={dismissResult}
-          lastSale={lastSale}
-        />
-      </aside>
+      {isMobile ? null : (
+        <aside className={styles.summaryPanel}>
+          <SaleSummary
+            cart={cart}
+            clientId={clientId}
+            onClientChange={setClientId}
+            prescriptionId={prescriptionId}
+            onPrescriptionChange={setPrescriptionId}
+            onSubmitted={handleSubmitted}
+            onDismissResult={dismissResult}
+            lastSale={lastSale}
+          />
+        </aside>
+      )}
+
+      {isMobile ? (
+        <>
+          <div className={styles.mobileBar}>
+            <div className={styles.mobileTotals}>
+              <span className={styles.mobileCount}>{itemCountLabel(cart.itemCount)}</span>
+              <span className={styles.mobileTotal}>{formatCurrency(cart.total)}</span>
+            </div>
+            <Button onClick={() => setSummaryOpen(true)} disabled={cart.lines.length === 0}>
+              Cobrar
+            </Button>
+          </div>
+
+          <SlidePanel
+            open={summaryOpen}
+            onClose={() => setSummaryOpen(false)}
+            title="Cobrar"
+            size="md"
+          >
+            <SaleSummary
+              cart={cart}
+              clientId={clientId}
+              onClientChange={setClientId}
+              prescriptionId={prescriptionId}
+              onPrescriptionChange={setPrescriptionId}
+              onSubmitted={handleSubmitted}
+              onDismissResult={dismissResult}
+              lastSale={lastSale}
+            />
+          </SlidePanel>
+        </>
+      ) : null}
 
       <ConfirmDialog
         open={clearOpen}

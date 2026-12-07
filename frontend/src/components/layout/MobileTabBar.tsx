@@ -1,7 +1,7 @@
 /* Bottom navigation for narrow viewports, mirroring Cajora's mobile tab bar. */
 
 import { Link, useLocation } from "react-router-dom";
-import { Boxes, Receipt, ShoppingCart, Users } from "lucide-react";
+import { Boxes, Pill, Receipt, ShoppingCart, Users } from "lucide-react";
 
 import { canAccess } from "@/lib/auth/roles";
 import { useAuthStore } from "@/lib/auth/store";
@@ -9,7 +9,8 @@ import { useAuthStore } from "@/lib/auth/store";
 import styles from "./MobileTabBar.module.css";
 
 const TABS = [
-  { to: "/pos", label: "Venta", icon: ShoppingCart, roles: "all" },
+  { to: "/pos", label: "Vender", icon: ShoppingCart, roles: "all" },
+  { to: "/medicines", label: "Catálogo", icon: Pill, roles: ["admin", "farmaceutico", "bodeguero"] },
   { to: "/sales", label: "Ventas", icon: Receipt, roles: "all" },
   { to: "/inventory", label: "Inventario", icon: Boxes, roles: ["admin", "farmaceutico", "bodeguero"] },
   { to: "/clients", label: "Clientes", icon: Users, roles: "all" },

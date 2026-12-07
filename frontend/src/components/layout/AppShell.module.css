@@ -285,3 +285,20 @@
     padding: 16px 14px calc(var(--mobile-tabbar-height) + env(safe-area-inset-bottom) + 24px);
   }
 }
+
+.storeChip {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--card);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
