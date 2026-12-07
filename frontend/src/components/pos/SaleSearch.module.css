@@ -147,3 +147,13 @@
 .skeletonRow:first-child {
   border-top: none;
 }
+
+.searchControl,
+.searchControl.searchControl:focus-within {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.searchControl.searchControl:focus-within {
+  border-color: var(--border-strong);
+}

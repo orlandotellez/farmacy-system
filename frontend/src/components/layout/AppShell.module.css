@@ -200,13 +200,12 @@
 @media (max-width: 1023px) {
   .contentPos {
     overflow: auto;
-    padding: var(--shell-pad-y) var(--shell-pad-x);
   }
 }
 
 @media (max-width: 767px) {
   .contentPos {
-    padding: 16px 14px calc(var(--mobile-tabbar-height) + env(safe-area-inset-bottom) + 24px);
+    padding: 0 0 calc(var(--mobile-tabbar-height) + env(safe-area-inset-bottom) + 24px);
   }
 }
 

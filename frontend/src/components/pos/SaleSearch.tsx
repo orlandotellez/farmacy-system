@@ -152,6 +152,7 @@ export function SaleSearch({ onAdd }: SaleSearchProps) {
         autoComplete="off"
         aria-label="Escanear o escribir código o nombre"
         placeholder="Escaneá o escribí código / nombre"
+        controlClassName={styles.searchControl}
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);

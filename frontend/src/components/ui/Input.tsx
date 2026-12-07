@@ -13,10 +13,11 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   icon?: LucideIcon;
   trailing?: ReactNode;
   size?: "md" | "compact";
+  controlClassName?: string;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, error, hint, icon: Icon, trailing, size = "md", className, id, ...rest },
+  { label, error, hint, icon: Icon, trailing, size = "md", className, controlClassName, id, ...rest },
   ref,
 ) {
   const generatedId = useId();
@@ -32,7 +33,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           {label}
         </label>
       ) : null}
-      <div className={cx(styles.control, size === "compact" && styles.compact, error && styles.controlError, Icon && styles.hasIcon, Boolean(trailing) && styles.hasTrailing)}>
+      <div className={cx(styles.control, size === "compact" && styles.compact, error && styles.controlError, Icon && styles.hasIcon, Boolean(trailing) && styles.hasTrailing, controlClassName)}>
         {Icon ? <Icon className={styles.icon} size={16} aria-hidden="true" /> : null}
         <input
           {...rest}
