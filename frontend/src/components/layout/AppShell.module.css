@@ -21,19 +21,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 13px 20px;
+  padding: 16px 20px 14px;
   flex-shrink: 0;
 }
 
 .brandMark {
   color: var(--primary-cta);
   flex-shrink: 0;
-}
-
-.brandText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
 }
 
 .brandName {
@@ -130,16 +124,26 @@
 
 .footer {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
   border-top: 1px solid var(--sidebar-border);
   flex-shrink: 0;
 }
 
-.footer > :first-child {
+.footerRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footerRow > :first-child {
   flex: 1;
   min-width: 0;
+}
+
+.footer > :first-child {
+  flex-shrink: 0;
 }
 
 .footerAside {

@@ -10,12 +10,12 @@
 .trigger {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  padding: 4px 6px;
-  border: 1px solid var(--border);
+  padding: 8px 10px;
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  background: var(--card);
+  background: transparent;
   color: var(--foreground);
   font-family: inherit;
   line-height: 1.2;
@@ -27,7 +27,7 @@
 }
 
 .trigger:hover:not(:disabled) {
-  background: var(--accent);
+  background: var(--sidebar-hover);
 }
 
 .trigger:focus-visible {
@@ -37,7 +37,7 @@
 }
 
 .trigger[aria-expanded="true"] {
-  border-color: var(--ring);
+  background: var(--sidebar-hover);
 }
 
 .trigger:disabled {
@@ -48,9 +48,9 @@
 .static {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  padding: 4px 6px;
+  padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: var(--radius-lg);
   color: var(--foreground);
@@ -58,8 +58,8 @@
 }
 
 .icon {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
   color: var(--muted-foreground);
 }
@@ -69,13 +69,13 @@
   flex: 1;
   min-width: 0;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 
 .name {
   overflow: hidden;
   color: var(--foreground);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -84,14 +84,14 @@
 .branch {
   overflow: hidden;
   color: var(--muted-foreground);
-  font-size: 10px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .chevron {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
   color: var(--muted-foreground);
   transition: transform var(--transition-fast);
@@ -102,8 +102,8 @@
 }
 
 .chevronSpace {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
 }
 
@@ -119,12 +119,11 @@
 
 .panel {
   position: absolute;
-  top: calc(100% + 6px);
+  bottom: calc(100% + 6px);
   left: 0;
+  right: 0;
   z-index: var(--z-overlay);
-  width: max-content;
-  min-width: 100%;
-  max-width: 260px;
+  width: auto;
   padding: 6px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);

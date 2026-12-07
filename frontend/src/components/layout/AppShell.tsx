@@ -53,10 +53,7 @@ export function AppShell() {
           <span className={styles.brandMark}>
             <Logo size={30} />
           </span>
-          <span className={styles.brandText}>
-            <span className={styles.brandName}>Farmacia</span>
-            <StoreSelector onSelectArchived={setArchivedStore} />
-          </span>
+          <span className={styles.brandName}>Farmacia</span>
         </div>
 
         <nav className={styles.nav} aria-label="Navegación principal">
@@ -81,9 +78,12 @@ export function AppShell() {
         </nav>
 
         <div className={styles.footer}>
-          <UserMenu />
-          <div className={styles.footerAside}>
-            <ThemeToggle />
+          <StoreSelector onSelectArchived={setArchivedStore} />
+          <div className={styles.footerRow}>
+            <UserMenu />
+            <div className={styles.footerAside}>
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       </aside>
