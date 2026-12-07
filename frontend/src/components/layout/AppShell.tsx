@@ -115,7 +115,7 @@ export function AppShell() {
           <ThemeToggle />
         </header>
 
-        <main className={styles.content}>
+        <main className={`${styles.content} ${isPos ? styles.contentPos : ""}`}>
           {isPos ? (
             <Outlet key={outletKey} />
           ) : (

@@ -4,8 +4,7 @@
 .page {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
-  height: calc(100% + var(--shell-pad-y) * 2);
-  margin: calc(-1 * var(--shell-pad-y)) calc(-1 * var(--shell-pad-x));
+  height: 100%;
   min-width: 0;
   overflow: hidden;
 }
@@ -126,7 +125,6 @@
   .page {
     grid-template-columns: minmax(0, 1fr);
     height: auto;
-    margin: 0;
   }
 
   .leftPanel {
