@@ -92,6 +92,7 @@
   --shell-gutter: 12px;
   --shell-pad-x: 18px;
   --shell-pad-y: 18px;
+  --page-max-width: 1152px;
   --topbar-height: 56px;
   --mobile-tabbar-height: 72px;
 

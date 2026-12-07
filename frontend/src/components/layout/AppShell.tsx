@@ -25,6 +25,8 @@ export function AppShell() {
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [archivedStore, setArchivedStore] = useState<BusinessStore | null>(null);
+  const isPos = location.pathname.startsWith("/pos");
+  const outletKey = store?.id ?? "sin-sucursal";
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -114,7 +116,13 @@ export function AppShell() {
         </header>
 
         <main className={styles.content}>
-          <Outlet key={store?.id ?? "sin-sucursal"} />
+          {isPos ? (
+            <Outlet key={outletKey} />
+          ) : (
+            <div className={styles.page}>
+              <Outlet key={outletKey} />
+            </div>
+          )}
         </main>
       </div>
 

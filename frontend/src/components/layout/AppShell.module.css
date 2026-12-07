@@ -148,7 +148,18 @@
   min-height: 0;
   min-width: 0;
   overflow: auto;
+}
+
+.page {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
   padding: var(--shell-pad-y) var(--shell-pad-x);
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: 40px;
+  }
 }
 
 .topbar {
@@ -222,7 +233,7 @@
     display: flex;
   }
 
-  .content {
+  .page {
     padding: 16px 14px calc(var(--mobile-tabbar-height) + env(safe-area-inset-bottom) + 24px);
   }
 }
