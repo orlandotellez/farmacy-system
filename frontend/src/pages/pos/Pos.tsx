@@ -132,15 +132,15 @@ export function Pos() {
 
       {isMobile ? (
         <>
-          <div className={styles.mobileBar}>
-            <div className={styles.mobileTotals}>
-              <span className={styles.mobileCount}>{itemCountLabel(cart.itemCount)}</span>
-              <span className={styles.mobileTotal}>{formatCurrency(cart.total)}</span>
+          {cart.lines.length > 0 ? (
+            <div className={styles.mobileBar}>
+              <div className={styles.mobileTotals}>
+                <span className={styles.mobileCount}>{itemCountLabel(cart.itemCount)}</span>
+                <span className={styles.mobileTotal}>{formatCurrency(cart.total)}</span>
+              </div>
+              <Button onClick={() => setSummaryOpen(true)}>Cobrar</Button>
             </div>
-            <Button onClick={() => setSummaryOpen(true)} disabled={cart.lines.length === 0}>
-              Cobrar
-            </Button>
-          </div>
+          ) : null}
 
           <SlidePanel
             open={summaryOpen}

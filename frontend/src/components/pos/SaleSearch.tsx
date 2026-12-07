@@ -150,8 +150,8 @@ export function SaleSearch({ onAdd }: SaleSearchProps) {
         type="search"
         enterKeyHint="done"
         autoComplete="off"
-        aria-label="Escanear o buscar un medicamento"
-        placeholder="Escaneá o buscá un medicamento…"
+        aria-label="Escanear o escribir código o nombre"
+        placeholder="Escaneá o escribí código / nombre"
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);

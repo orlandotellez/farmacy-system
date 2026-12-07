@@ -279,6 +279,7 @@
 
   .topbar {
     display: flex;
+    border-bottom: none;
   }
 
   .page {

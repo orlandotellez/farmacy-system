@@ -57,8 +57,7 @@
 
 .searchArea {
   flex-shrink: 0;
-  padding: var(--space-4);
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-3) var(--space-4);
 }
 
 .cartArea {
@@ -200,4 +199,17 @@
     font-variant-numeric: tabular-nums;
     color: var(--foreground);
   }
+}
+
+.searchArea input {
+  height: 50px;
+  font-size: var(--text-base);
+  border: 1px solid var(--border);
+}
+
+.searchArea input:focus,
+.searchArea input:focus-visible {
+  border-color: var(--border-strong);
+  box-shadow: none;
+  outline: none;
 }
